@@ -1,0 +1,1273 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>No Vacancies — Offline Forms</title>
+<style>
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: #0a0906;
+    color: #f5efe0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 19px;
+    line-height: 1.55;
+    padding-bottom: 24px;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wrap { max-width: 1020px; margin: 0 auto; padding: 0 20px 64px; }
+  h1, h2, .display { font-family: Georgia, "Times New Roman", serif; font-weight: 600; }
+  h1 { font-size: 34px; font-size: clamp(30px, 5vw, 44px); line-height: 1.15; margin: 18px 0 10px; }
+  h2 { font-size: 27px; font-size: clamp(24px, 4vw, 32px); margin: 34px 0 12px; }
+  p { margin: 0 0 16px; }
+  .gold { color: #e3c565; }
+  .dim { color: #cfc4a6; }
+  .lead { font-size: 21px; }
+
+  /* header */
+  header.brand { text-align: center; padding: 30px 20px 6px; }
+  header.brand .name { font-family: Georgia, serif; font-size: 30px; font-size: clamp(26px, 5vw, 38px); letter-spacing: .28em; margin: 10px 0 2px; text-indent: .28em; }
+  header.brand .strap { color: #e3c565; font-weight: 700; letter-spacing: .42em; font-size: 14px; text-indent: .42em; margin: 0; }
+  .rule { height: 2px; margin: 22px auto 6px; max-width: 1020px;
+    background: linear-gradient(90deg, transparent, #8a6d2f 18%, #e3c565 50%, #8a6d2f 82%, transparent); }
+
+  /* buttons */
+  button { font: inherit; cursor: pointer; }
+  a.btn, a.back-btn { text-decoration: none; }
+  .btn, .back-btn, .sig-clear { touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+  a.back-btn { display: inline-block; }
+  .btn {
+    display: block; width: 100%; min-height: 64px; padding: 16px 22px;
+    border-radius: 14px; border: 2px solid #8a6d2f;
+    background: #171410; color: #f5efe0; font-size: 21px; font-weight: 700;
+    text-align: center; margin: 14px 0;
+  }
+  .btn:active { background: #241d12; }
+  .btn.primary { background: linear-gradient(180deg, #e9cf7d, #c9a544); color: #171106; border-color: #e3c565; }
+  .btn.big-choice { text-align: left; padding: 24px 26px; font-size: 26px; font-family: Georgia, serif; }
+  .btn.big-choice small { display: block; font-family: inherit; font-size: 18px; font-weight: 400; color: #cfc4a6; margin-top: 6px; line-height: 1.45; }
+  .btn.danger { border-color: #a44a3a; color: #f0b8ab; }
+  .btn-row { display: flex; gap: 14px; flex-wrap: wrap; }
+  .btn-row .btn { flex: 1 1 240px; }
+  .back-btn {
+    min-height: 52px; padding: 10px 20px; border-radius: 999px; margin: 18px 0 4px;
+    background: transparent; border: 2px solid #8a6d2f; color: #e3c565; font-weight: 700; font-size: 18px;
+  }
+
+  .card { background: #14110b; border: 1px solid #3a3018; border-radius: 16px; padding: 22px 24px; margin: 18px 0; }
+  .card h2, .card h3 { margin-top: 0; }
+  ul.ticks { list-style: none; padding: 0; margin: 0 0 8px; }
+  ul.ticks li { padding: 7px 0 7px 38px; position: relative; font-size: 20px; }
+  ul.ticks li::before { content: "✓"; position: absolute; left: 4px; color: #e3c565; font-weight: 800; }
+  .price-row { display: flex; gap: 14px; flex-wrap: wrap; margin: 18px 0; }
+  .price { flex: 1 1 260px; background: #14110b; border: 1px solid #8a6d2f; border-radius: 16px; padding: 20px 22px; }
+  .price .big { font-family: Georgia, serif; font-size: 34px; color: #e3c565; margin: 0 0 6px; }
+  .price p { margin: 0; color: #e8dfc8; }
+  .note { background: #1c170d; border: 1px solid #8a6d2f; border-radius: 14px; padding: 18px 22px; font-size: 19px; }
+  .banner { background: #1d2a16; border: 2px solid #7ba05b; color: #e6f2d8; border-radius: 14px; padding: 18px 22px; font-size: 20px; font-weight: 600; margin: 18px 0; }
+  .error { display: none; background: #33150f; border: 2px solid #a44a3a; color: #f6d9d2; border-radius: 14px; padding: 18px 22px; font-size: 20px; font-weight: 600; margin: 18px 0; }
+  .error.show { display: block; }
+  .saved-note { color: #b7ab8a; font-size: 17px; }
+
+  /* form fields */
+  .field { margin: 0 0 16px; }
+  .sig-cell { margin: 0 0 18px; }
+  .price { margin-bottom: 14px; }
+  @supports (display: grid) { .field, .sig-cell { margin: 0; } }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; margin: 18px 0; }
+  .field.full { grid-column: 1 / -1; }
+  label.flabel { display: block; font-weight: 700; font-size: 18px; margin-bottom: 7px; color: #e8dfc8; }
+  input[type="text"], input[type="email"], input[type="tel"], input[type="date"], input[type="number"], textarea {
+    width: 100%; min-height: 58px; padding: 13px 16px; font-size: 20px; font-family: inherit;
+    color: #f5efe0; background: #171410; border: 2px solid #55471f; border-radius: 12px;
+  }
+  textarea { min-height: 84px; resize: vertical; }
+  input:focus, textarea:focus { outline: 3px solid #e3c565; outline-offset: 1px; border-color: #e3c565; }
+  .tick-label {
+    display: flex; align-items: center; gap: 16px; min-height: 64px; padding: 14px 18px;
+    background: #14110b; border: 2px solid #55471f; border-radius: 14px; font-size: 20px; font-weight: 700; cursor: pointer;
+  }
+  .tick-label input[type="checkbox"] { width: 34px; height: 34px; flex: 0 0 auto; accent-color: #c9a544; }
+
+  /* signature pads */
+  .sig-block { margin: 22px 0; }
+  .sig-block h3 { font-size: 22px; margin: 0 0 10px; }
+  canvas.sig {
+    display: block; width: 100%; height: 190px; background: #fdfaf2;
+    border: 2px solid #8a6d2f; border-radius: 14px; touch-action: none;
+  }
+  .sig-clear { min-height: 52px; padding: 10px 22px; margin-top: 10px; border-radius: 999px;
+    background: transparent; border: 2px solid #8a6d2f; color: #e3c565; font-weight: 700; font-size: 18px; }
+  .sig-hint { color: #b7ab8a; font-size: 17px; margin: 8px 0 0; }
+
+  /* the paper agreement */
+  .paper { background: #fdfaf2; color: #241d10; border-radius: 18px; overflow: hidden; box-shadow: 0 12px 44px rgba(0,0,0,.6); margin: 22px 0; }
+  .paper-head { background: #0a0906; text-align: center; padding: 24px 18px 20px; }
+  .paper-head .pname { font-family: Georgia, serif; color: #f5efe0; font-size: 24px; letter-spacing: .3em; text-indent: .3em; margin: 8px 0 2px; }
+  .paper-head .pstrap { color: #e3c565; font-weight: 700; letter-spacing: .42em; text-indent: .42em; font-size: 12px; margin: 0; }
+  .paper-body { padding: 28px 24px 34px; padding: 28px clamp(20px, 5vw, 44px) 34px; }
+  .paper h2 { text-align: center; font-size: 30px; margin: 0 0 4px; color: #241d10; }
+  .paper .psub { text-align: center; color: #8a6d2f; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; font-size: 15px; margin: 0 0 8px; }
+  .parties { background: #faf5e6; border: 1px solid #e0d2a8; border-radius: 12px; padding: 16px 20px; margin: 20px 0 6px; }
+  .parties p { margin: 4px 0; font-size: 19px; }
+  .paper h3 { color: #8a6d2f; text-transform: uppercase; letter-spacing: .13em; font-size: 17px; margin: 26px 0 8px; }
+  .paper ul { margin: 0; padding-left: 26px; }
+  .paper li { font-size: 19px; margin: 6px 0; }
+  .paper .pfoot { text-align: center; color: #6b5f45; font-style: italic; margin: 30px 0 4px; font-size: 18px; }
+  .paper .pcontact { text-align: center; color: #6b5f45; margin: 0; font-size: 18px; }
+  .sig-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 30px; }
+  .sig-cell img { display: block; width: 100%; height: 110px; object-fit: contain; object-position: left bottom; border-bottom: 2px solid #8a6d2f; background: #fff; }
+  .sig-cell .who { font-weight: 700; margin: 8px 0 2px; font-size: 18px; }
+  .sig-cell .meta { color: #6b5f45; margin: 0; font-size: 17px; }
+  .fee-line { margin-top: 22px; background: #faf5e6; border: 1px solid #e0d2a8; border-radius: 12px; padding: 14px 20px; font-size: 19px; font-weight: 600; }
+
+  /* saved list */
+  .saved-item { background: #14110b; border: 1px solid #3a3018; border-radius: 16px; padding: 20px 22px; margin: 14px 0; }
+  .saved-item h3 { margin: 0 0 4px; font-size: 23px; font-family: Georgia, serif; }
+  .saved-item p { margin: 2px 0; color: #cfc4a6; }
+
+  section.view { display: none; }
+  section.view.active { display: block; }
+  section.view:target { display: block; }
+  section.view:target ~ #view-home { display: none; }
+  html.js-nav section.view:target { display: none; }
+  html.js-nav section.view.active { display: block; }
+  footer.site { text-align: center; color: #b7ab8a; padding: 30px 20px 10px; font-size: 18px; }
+
+  @media (max-width: 640px) {
+    body { font-size: 18px; }
+    .fields { grid-template-columns: 1fr; }
+    .sig-grid { grid-template-columns: 1fr; }
+    .btn.big-choice { font-size: 23px; }
+  }
+  @media print {
+    body { background: #fff; padding: 0; }
+    header.brand, .rule, footer.site, .no-print { display: none !important; }
+    .wrap { max-width: none; padding: 0; }
+    section.view { display: none !important; }
+    section.view.active { display: block !important; }
+    section.view:target { display: block !important; }
+    section.view:target ~ #view-home { display: none !important; }
+    html.js-nav section.view:target { display: none !important; }
+    html.js-nav section.view.active { display: block !important; }
+    .paper { box-shadow: none; border-radius: 0; margin: 0; }
+    .paper-head, .parties, .fee-line { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<header class="brand">
+  <svg width="118" height="118" viewBox="0 0 200 200" role="img" aria-label="No Vacancies logo" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="100" cy="100" r="94" fill="none" stroke="#c9a544" stroke-width="2.5"/>
+    <circle cx="100" cy="100" r="86" fill="none" stroke="#8a6d2f" stroke-width="1"/>
+    <g fill="none" stroke="#e3c565" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <!-- shared roofline: pub (left, taller) and cottage (right) -->
+      <path d="M34 96 L72 58 L104 88 L128 66 L166 96"/>
+      <path d="M44 96 V142 H156 V96"/>
+      <path d="M104 88 V142"/>
+      <!-- chimneys -->
+      <path d="M56 72 V56 H68 V64"/>
+      <path d="M140 80 V66 H150 V86"/>
+      <!-- pub hanging sign -->
+      <path d="M72 96 V108"/>
+      <rect x="62" y="108" width="20" height="16" rx="2"/>
+      <!-- pub door + windows -->
+      <path d="M84 142 V116 H96 V142"/>
+      <rect x="50" y="112" width="12" height="14"/>
+      <!-- cottage door + window -->
+      <path d="M118 142 V118 H130 V142"/>
+      <rect x="138" y="110" width="13" height="13"/>
+      <path d="M138 116.5 H151 M144.5 110 V123"/>
+      <!-- ground line -->
+      <path d="M30 152 H170" stroke-width="3"/>
+    </g>
+  </svg>
+  <p class="name">NO VACANCIES</p>
+  <p class="strap">WE FILL ROOMS</p>
+</header>
+<div class="rule"></div>
+
+<main class="wrap">
+  <noscript><div class="note" style="margin:18px 0"><strong>This viewer isn’t running the forms.</strong> You can read the pages, but signing and saving need a proper browser: in Files / Downloads, press and hold this file, choose “Open with”, then Chrome.</div></noscript>
+
+  <!-- ============ PUB OFFER ============ -->
+  <section class="view" id="view-pub-offer">
+    <a class="back-btn no-print" href="#view-home" data-go="home">← Back</a>
+    <h1>Pubs &amp; Inns</h1>
+    <p class="lead">We rebuild and manage your Booking.com listing over an initial 90 days — photos, description, pricing, availability and review replies — so more guests find you, trust what they see, and book.</p>
+    <p class="lead"><strong class="gold">You keep the listing and the money.</strong> Guest payments go to you, exactly as now. We simply run the listing properly.</p>
+    <p class="note"><strong>Now taking 3 pubs for January.</strong></p>
+
+    <h2>What we do</h2>
+    <ul class="ticks">
+      <li>Audit and rebuild your listing: description, room details, photo order, facilities and policies</li>
+      <li>Check and adjust prices every week against local competitors and demand</li>
+      <li>Keep availability accurate, so you never turn away a booking you could have taken</li>
+      <li>Reply to new guest reviews within 48 hours, in a tone agreed with you</li>
+      <li>A one-page report every month: listing score, views, bookings, room revenue and changes made</li>
+      <li>Suggestions to grow direct bookings and food &amp; drink spend from staying guests</li>
+    </ul>
+
+    <div class="price-row">
+      <div class="price"><p class="big">£500 setup</p><p>Paid before work starts. Your listing rebuilt in week one.</p></div>
+      <div class="price"><p class="big">£350 a month</p><p>For the initial 90 days, paid monthly in advance. Then £450 a month if we continue — agreed together at day 90, after you’ve seen the before-and-after.</p></div>
+    </div>
+
+    <div class="card">
+      <h2>What it could be worth</h2>
+      <p>Example only: a 6-room pub at £110 a night moving from 15% to 25% occupancy gains roughly <strong class="gold">£24,000 a year</strong> in extra room sales — before any food and drink those guests buy.</p>
+      <p class="dim">That’s an informed estimate to prove on your numbers over the initial 90 days, not a promise. Your rooms, your rate and your starting occupancy decide the real figure.</p>
+    </div>
+
+    <a class="btn primary" href="#view-pub-form" data-go="pub-form">Fill in the agreement</a>
+  </section>
+
+  <!-- ============ COTTAGE OFFER ============ -->
+  <section class="view" id="view-cottage-offer">
+    <a class="back-btn no-print" href="#view-home" data-go="home">← Back</a>
+    <h1>Holiday Cottages</h1>
+    <p class="lead"><strong class="gold">We handle the lettings side</strong> — listings, pricing, bookings and guest messages. <strong>You handle the property</strong>: cleaning, maintenance and guests on site.</p>
+    <p class="lead">Your listings and your money stay in your name. We never handle guest payments.</p>
+
+    <h2>We do</h2>
+    <ul class="ticks">
+      <li>Rebuild your listings: photos, description, pricing and policies</li>
+      <li>Set and adjust prices by season, weekends and local demand</li>
+      <li>Answer guest enquiries and messages before arrival</li>
+      <li>Keep calendars accurate across Airbnb, Booking.com and Vrbo</li>
+      <li>Reply to reviews</li>
+      <li>One short monthly report: bookings, occupancy and revenue</li>
+    </ul>
+    <h2>You do</h2>
+    <ul class="ticks">
+      <li>Cleaning and changeovers</li>
+      <li>Maintenance, repairs and emergencies</li>
+      <li>Check-in, keys and anything guests need while staying</li>
+    </ul>
+
+    <div class="price-row">
+      <div class="price"><p class="big">15% of bookings</p><p>15% of booking revenue — nightly rate × nights booked, before platform and cleaning fees. No bookings, no fee: you only pay when guests book.</p></div>
+      <div class="price"><p class="big">£250 setup</p><p>Per property, paid before work starts. Either side can stop with 30 days’ notice after the first 90 days. Platform and cleaning fees are separate.</p></div>
+    </div>
+
+    <div class="card">
+      <h2>What it could be worth</h2>
+      <p>Example only: a 2-bed cottage at £120 a night and 60% occupancy takes <strong class="gold">£26,280 a year</strong> in bookings. Our 15% is £3,942 a year; you keep £22,338 before platform and cleaning costs.</p>
+      <p>On one £120 night booked through Booking.com: the guest pays £120, our 15% is £18, Booking.com’s commission is roughly £18–£22 on top of that, and you keep about £80–£84 before cleaning. On a direct booking there’s no Booking.com cut at all — you keep £102.</p>
+      <p class="dim">Informed estimates based on the rate and occupancy above, not a promise — your cottage, your area and your season decide the real figure.</p>
+    </div>
+
+    <a class="btn primary" href="#view-cottage-form" data-go="cottage-form">Fill in the agreement</a>
+  </section>
+
+  <!-- ============ PUB FORM ============ -->
+  <section class="view" id="view-pub-form">
+    <a class="back-btn no-print" href="#view-pub-offer" data-go="pub-offer">← Back to the offer</a>
+    <h1 class="no-print">Pub agreement</h1>
+    <p class="lead no-print">Fill in the details together, read through the agreement, then sign at the bottom. <span class="saved-note">Your draft saves itself on this tablet as you type.</span></p>
+
+    <div class="fields no-print">
+      <div class="field full"><label class="flabel" for="pub-venueName">Venue name</label>
+        <input type="text" id="pub-venueName" data-bind="pub.venueName" autocomplete="organization" placeholder="e.g. The Roebuck"></div>
+      <div class="field full"><label class="flabel" for="pub-venueAddress">Venue address</label>
+        <textarea id="pub-venueAddress" data-bind="pub.venueAddress" placeholder="Street, town, postcode"></textarea></div>
+      <div class="field"><label class="flabel" for="pub-contactName">Contact name</label>
+        <input type="text" id="pub-contactName" data-bind="pub.contactName" autocomplete="name"></div>
+      <div class="field"><label class="flabel" for="pub-contactPhone">Contact phone</label>
+        <input type="tel" id="pub-contactPhone" data-bind="pub.contactPhone" autocomplete="tel"></div>
+      <div class="field full"><label class="flabel" for="pub-contactEmail">Contact email</label>
+        <input type="email" id="pub-contactEmail" data-bind="pub.contactEmail" autocomplete="email"></div>
+      <div class="field"><label class="flabel" for="pub-startDate">Start date</label>
+        <input type="date" id="pub-startDate" data-bind="pub.startDate"></div>
+      <div class="field"><label class="flabel" for="pub-endDate">Initial 90 days end</label>
+        <input type="date" id="pub-endDate" data-bind="pub.endDate"></div>
+      <div class="field"><label class="flabel" for="pub-setupFee">Setup fee (£)</label>
+        <input type="number" id="pub-setupFee" data-bind="pub.setupFee" inputmode="decimal" min="0"></div>
+      <div class="field"><label class="flabel" for="pub-monthlyInitial">Monthly fee — initial 90 days (£)</label>
+        <input type="number" id="pub-monthlyInitial" data-bind="pub.monthlyInitial" inputmode="decimal" min="0"></div>
+      <div class="field"><label class="flabel" for="pub-monthlyAfter">Monthly fee — after 90 days (£)</label>
+        <input type="number" id="pub-monthlyAfter" data-bind="pub.monthlyAfter" inputmode="decimal" min="0"></div>
+    </div>
+
+    <h2 class="no-print">The agreement</h2>
+    <div id="pub-preview"></div>
+
+    <div class="no-print">
+      <h2>Sign here</h2>
+      <div class="sig-block">
+        <h3>Signed for No Vacancies</h3>
+        <canvas class="sig" id="sig-pub-nv" aria-label="Signature pad for No Vacancies"></canvas>
+        <button class="sig-clear" data-clear="sig-pub-nv">Clear signature</button>
+        <p class="sig-hint">Sign with a finger or mouse in the white box.</p>
+        <div class="fields">
+          <div class="field"><label class="flabel" for="pub-printedNv">Printed name</label>
+            <input type="text" id="pub-printedNv" data-bind="pubSig.printedNv"></div>
+          <div class="field"><label class="flabel" for="pub-dateNv">Date</label>
+            <input type="date" id="pub-dateNv" data-bind="pubSig.dateNv"></div>
+        </div>
+      </div>
+      <div class="sig-block">
+        <h3>Signed for the Venue</h3>
+        <canvas class="sig" id="sig-pub-client" aria-label="Signature pad for the Venue"></canvas>
+        <button class="sig-clear" data-clear="sig-pub-client">Clear signature</button>
+        <p class="sig-hint">Sign with a finger or mouse in the white box.</p>
+        <div class="fields">
+          <div class="field"><label class="flabel" for="pub-printedClient">Printed name</label>
+            <input type="text" id="pub-printedClient" data-bind="pubSig.printedClient"></div>
+          <div class="field"><label class="flabel" for="pub-dateClient">Date</label>
+            <input type="date" id="pub-dateClient" data-bind="pubSig.dateClient"></div>
+        </div>
+      </div>
+
+      <label class="tick-label" for="pub-feeTaken">
+        <input type="checkbox" id="pub-feeTaken" data-bind-check="pubSig.feeTaken">
+        Setup fee taken by card today
+      </label>
+      <div class="fields" id="pub-feeAmountWrap" style="display:none">
+        <div class="field"><label class="flabel" for="pub-feeAmount">Amount taken (£)</label>
+          <input type="number" id="pub-feeAmount" data-bind="pubSig.feeAmount" inputmode="decimal" min="0"></div>
+      </div>
+
+      <div class="error" id="pub-error" role="alert"></div>
+      <button class="btn primary" id="pub-save">Save signed agreement</button>
+      <button class="btn" id="pub-download">Download signed copy</button>
+      <p class="saved-note">Save keeps it on this tablet under “Signed agreements”. Download gives you a file to email to the client and to yourself.</p>
+      <button class="btn danger" id="pub-clear">Start again — clear this form</button>
+    </div>
+  </section>
+
+  <!-- ============ COTTAGE FORM ============ -->
+  <section class="view" id="view-cottage-form">
+    <a class="back-btn no-print" href="#view-cottage-offer" data-go="cottage-offer">← Back to the offer</a>
+    <h1 class="no-print">Cottage agreement</h1>
+    <p class="lead no-print">Fill in the details together, read through the agreement, then sign at the bottom. <span class="saved-note">Your draft saves itself on this tablet as you type.</span></p>
+
+    <div class="fields no-print">
+      <div class="field full"><label class="flabel" for="cot-ownerName">Owner name</label>
+        <input type="text" id="cot-ownerName" data-bind="cottage.ownerName" autocomplete="name"></div>
+      <div class="field full"><label class="flabel" for="cot-propertyNames">Property name(s)</label>
+        <input type="text" id="cot-propertyNames" data-bind="cottage.propertyNames" placeholder="e.g. Rose Cottage"></div>
+      <div class="field full"><label class="flabel" for="cot-propertyAddress">Property address</label>
+        <textarea id="cot-propertyAddress" data-bind="cottage.propertyAddress" placeholder="Street, town, postcode"></textarea></div>
+      <div class="field"><label class="flabel" for="cot-numProperties">Number of properties</label>
+        <input type="number" id="cot-numProperties" data-bind="cottage.numProperties" inputmode="numeric" min="1"></div>
+      <div class="field"><label class="flabel" for="cot-startDate">Start date</label>
+        <input type="date" id="cot-startDate" data-bind="cottage.startDate"></div>
+      <div class="field"><label class="flabel" for="cot-contactEmail">Contact email</label>
+        <input type="email" id="cot-contactEmail" data-bind="cottage.contactEmail" autocomplete="email"></div>
+      <div class="field"><label class="flabel" for="cot-contactPhone">Contact phone</label>
+        <input type="tel" id="cot-contactPhone" data-bind="cottage.contactPhone" autocomplete="tel"></div>
+      <div class="field"><label class="flabel" for="cot-setupFeeTotal">Setup fee total (£)</label>
+        <input type="number" id="cot-setupFeeTotal" data-bind="cottage.setupFeeTotal" inputmode="decimal" min="0"></div>
+      <div class="field"><label class="flabel" for="cot-percentage">Management fee (%)</label>
+        <input type="number" id="cot-percentage" data-bind="cottage.percentage" inputmode="decimal" min="0"></div>
+    </div>
+    <p class="saved-note no-print">Setup fee works out at £250 per property. Change the total if you’ve agreed a portfolio rate — for example £400 for four cottages.</p>
+
+    <h2 class="no-print">The agreement</h2>
+    <div id="cottage-preview"></div>
+
+    <div class="no-print">
+      <h2>Sign here</h2>
+      <div class="sig-block">
+        <h3>Signed for No Vacancies</h3>
+        <canvas class="sig" id="sig-cot-nv" aria-label="Signature pad for No Vacancies"></canvas>
+        <button class="sig-clear" data-clear="sig-cot-nv">Clear signature</button>
+        <p class="sig-hint">Sign with a finger or mouse in the white box.</p>
+        <div class="fields">
+          <div class="field"><label class="flabel" for="cot-printedNv">Printed name</label>
+            <input type="text" id="cot-printedNv" data-bind="cottageSig.printedNv"></div>
+          <div class="field"><label class="flabel" for="cot-dateNv">Date</label>
+            <input type="date" id="cot-dateNv" data-bind="cottageSig.dateNv"></div>
+        </div>
+      </div>
+      <div class="sig-block">
+        <h3>Signed for the Owner</h3>
+        <canvas class="sig" id="sig-cot-client" aria-label="Signature pad for the Owner"></canvas>
+        <button class="sig-clear" data-clear="sig-cot-client">Clear signature</button>
+        <p class="sig-hint">Sign with a finger or mouse in the white box.</p>
+        <div class="fields">
+          <div class="field"><label class="flabel" for="cot-printedClient">Printed name</label>
+            <input type="text" id="cot-printedClient" data-bind="cottageSig.printedClient"></div>
+          <div class="field"><label class="flabel" for="cot-dateClient">Date</label>
+            <input type="date" id="cot-dateClient" data-bind="cottageSig.dateClient"></div>
+        </div>
+      </div>
+
+      <label class="tick-label" for="cot-feeTaken">
+        <input type="checkbox" id="cot-feeTaken" data-bind-check="cottageSig.feeTaken">
+        Setup fee taken by card today
+      </label>
+      <div class="fields" id="cot-feeAmountWrap" style="display:none">
+        <div class="field"><label class="flabel" for="cot-feeAmount">Amount taken (£)</label>
+          <input type="number" id="cot-feeAmount" data-bind="cottageSig.feeAmount" inputmode="decimal" min="0"></div>
+      </div>
+
+      <div class="error" id="cottage-error" role="alert"></div>
+      <button class="btn primary" id="cottage-save">Save signed agreement</button>
+      <button class="btn" id="cottage-download">Download signed copy</button>
+      <p class="saved-note">Save keeps it on this tablet under “Signed agreements”. Download gives you a file to email to the client and to yourself.</p>
+      <button class="btn danger" id="cottage-clear">Start again — clear this form</button>
+    </div>
+  </section>
+
+  <!-- ============ SAVED LIST ============ -->
+  <section class="view" id="view-saved">
+    <a class="back-btn no-print" href="#view-home" data-go="home">← Back</a>
+    <h1>Signed agreements</h1>
+    <p class="lead">Saved on this tablet, newest first.</p>
+    <div id="saved-list"></div>
+  </section>
+
+  <!-- ============ SAVED DETAIL ============ -->
+  <section class="view" id="view-saved-detail">
+    <a class="back-btn no-print" href="#view-saved" data-go="saved">← All signed agreements</a>
+    <div class="banner no-print" id="detail-banner" style="display:none"></div>
+    <div id="saved-detail-doc"></div>
+    <div class="no-print">
+      <button class="btn primary" id="detail-download">Download signed copy</button>
+      <p class="saved-note">To print this agreement, use the browser menu (the three dots) and choose Print — only the agreement itself will print.</p>
+      <button class="btn danger" id="detail-delete">Delete this agreement</button>
+    </div>
+  </section>
+
+  <!-- ============ HOME ============ -->
+  <section class="view active" id="view-home">
+    <h1>Forms, ready on this tablet</h1>
+    <div class="note" id="storage-note" style="display:none;margin:18px 0"><strong>Heads up:</strong> this viewer is blocking saving on the tablet, so anything signed will only stay while this page stays open. Download a signed copy after signing — and open this file in Chrome (Files, then Downloads, press and hold the file, choose “Open with”, then Chrome) so saving works properly.</div>
+    <p class="lead">This is your backup copy. It works with <strong>no internet at all</strong> — fill in an agreement, sign it on screen, and it saves on this tablet. You can download a signed copy to email later.</p>
+
+    <a class="btn big-choice" href="#view-pub-offer" data-go="pub-offer">Pubs &amp; Inns
+      <small>The offer, then the fill-in listing agreement to sign together.</small>
+    </a>
+    <a class="btn big-choice" href="#view-cottage-offer" data-go="cottage-offer">Holiday Cottages
+      <small>The offer, then the fill-in cottage lettings agreement to sign together.</small>
+    </a>
+    <a class="btn big-choice" href="#view-saved" data-go="saved">Signed agreements
+      <small>Saved on this tablet — view, download or print them again.</small>
+    </a>
+
+    <div class="card">
+      <h2>Keeping this backup ready</h2>
+      <ul class="ticks">
+        <li>Keep this file saved on the tablet (in Files or Downloads) and open it in the tablet browser whenever you need it.</li>
+        <li>For signing and saving, open it in <strong>Chrome</strong>: in Files / Downloads, press and hold the file, choose “Open with”, then Chrome. A file preview can show the pages but may not let you sign or save.</li>
+        <li>Drafts save themselves as you type — close it and your half-filled form is still here when you come back.</li>
+        <li>Signed agreements stay saved on this tablet until you delete them.</li>
+        <li>After signing, tap <strong>“Download signed copy”</strong> to keep a copy you can email to the client and to yourself.</li>
+      </ul>
+      <p class="saved-note">One thing to know: saved copies live in this browser on this tablet. If the browser data is cleared, they go with it — so download a signed copy after every signing.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site">
+  <p>hello@novacanciesuk.co.uk · novacanciesuk.co.uk</p>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- helpers ---------- */
+  function $(id) { return document.getElementById(id); }
+  /* Plain-ES5 helpers: older tablet WebViews lack NodeList.forEach,
+     Object.assign and classList.toggle(name, force). */
+  function each(list, fn) {
+    if (!list) return;
+    for (var i = 0; i < list.length; i++) fn(list[i], i);
+  }
+  function merge(base, extra) {
+    if (extra) {
+      for (var k in extra) {
+        if (Object.prototype.hasOwnProperty.call(extra, k)) base[k] = extra[k];
+      }
+    }
+    return base;
+  }
+  function addClass(el, name) {
+    if (!el) return;
+    var c = " " + (el.className || "") + " ";
+    if (c.indexOf(" " + name + " ") < 0) el.className = (el.className ? el.className + " " : "") + name;
+  }
+  function removeClass(el, name) {
+    if (!el) return;
+    var parts = String(el.className || "").split(/\s+/), out = [];
+    for (var i = 0; i < parts.length; i++) {
+      if (parts[i] && parts[i] !== name) out.push(parts[i]);
+    }
+    el.className = out.join(" ");
+  }
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function blank(v, fallback) { var t = String(v || "").trim(); return t ? t : fallback; }
+  function money(v) {
+    var n = Number(v);
+    if (!isFinite(n)) return "£—";
+    try {
+      return "£" + n.toLocaleString("en-GB", { maximumFractionDigits: n % 1 === 0 ? 0 : 2 });
+    } catch (e) {
+      return "£" + (n % 1 === 0 ? String(n) : n.toFixed(2));
+    }
+  }
+  function todayIso() {
+    var d = new Date();
+    var m = String(d.getMonth() + 1); if (m.length < 2) m = "0" + m;
+    var day = String(d.getDate()); if (day.length < 2) day = "0" + day;
+    return d.getFullYear() + "-" + m + "-" + day;
+  }
+  function addDaysIso(iso, days) {
+    var parts = String(iso || "").split("-");
+    if (parts.length !== 3) return todayIso();
+    var d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    d.setDate(d.getDate() + days);
+    var m = String(d.getMonth() + 1); if (m.length < 2) m = "0" + m;
+    var day = String(d.getDate()); if (day.length < 2) day = "0" + day;
+    return d.getFullYear() + "-" + m + "-" + day;
+  }
+  function longDate(iso) {
+    var parts = String(iso || "").split("-");
+    if (parts.length !== 3) return "[date]";
+    var d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    if (isNaN(d.getTime())) return "[date]";
+    var months = ["January", "February", "March", "April", "May", "June",
+                  "July", "August", "September", "October", "November", "December"];
+    return d.getDate() + " " + months[d.getMonth()] + " " + d.getFullYear();
+  }
+  /* Storage with an in-memory fallback. Some tablet file viewers block
+     localStorage on file:// pages; that must never break navigation or
+     signing — saving then lasts for this session and we say so on screen. */
+  var memoryStore = {};
+  var storageOK = false;
+  function ls() {
+    try { return window.localStorage || null; } catch (e) { return null; }
+  }
+  (function probeStorage() {
+    var store = ls();
+    if (!store) return;
+    try {
+      store.setItem("__nv_test__", "1");
+      store.removeItem("__nv_test__");
+      storageOK = true;
+    } catch (e) { storageOK = false; }
+  })();
+  function storeGet(key, fallback) {
+    var raw = null, store = ls();
+    if (store) { try { raw = store.getItem(key); } catch (e) { raw = null; } }
+    if (raw == null && Object.prototype.hasOwnProperty.call(memoryStore, key)) raw = memoryStore[key];
+    if (raw == null) return fallback;
+    try { return JSON.parse(raw); } catch (e) { return fallback; }
+  }
+  function storeSet(key, value) {
+    var raw;
+    try { raw = JSON.stringify(value); } catch (e) { return false; }
+    memoryStore[key] = raw;
+    var store = ls();
+    if (store) {
+      try { store.setItem(key, raw); storageOK = true; }
+      catch (e) { storageOK = false; }
+    }
+    return true; /* kept in memory for this session at the very least */
+  }
+  function storeRemove(key) {
+    try { delete memoryStore[key]; } catch (e) { memoryStore[key] = undefined; }
+    var store = ls();
+    if (store) { try { store.removeItem(key); } catch (e) {} }
+  }
+
+  var DRAFT_PUB = "nv-offline-draft-pub";
+  var DRAFT_COTTAGE = "nv-offline-draft-cottage";
+  var SAVED_KEY = "nv-offline-agreements";
+
+  /* ---------- state ---------- */
+  function defaultPub() {
+    var start = todayIso();
+    return {
+      venueName: "", venueAddress: "", contactName: "", contactEmail: "", contactPhone: "",
+      startDate: start, endDate: addDaysIso(start, 90), endTouched: false,
+      setupFee: "500", monthlyInitial: "350", monthlyAfter: "450"
+    };
+  }
+  function defaultCottage() {
+    return {
+      ownerName: "", propertyNames: "", propertyAddress: "", numProperties: "1",
+      contactEmail: "", contactPhone: "", startDate: todayIso(),
+      setupFeeTotal: "250", setupTouched: false, percentage: "15"
+    };
+  }
+  function defaultSig() {
+    return { printedNv: "", printedClient: "", dateNv: todayIso(), dateClient: todayIso(),
+             feeTaken: false, feeAmount: "", feeTouched: false, sigNv: null, sigClient: null };
+  }
+
+  var pubDraft = storeGet(DRAFT_PUB, null);
+  var cottageDraft = storeGet(DRAFT_COTTAGE, null);
+
+  var state = {
+    pub: pubDraft && pubDraft.fields ? merge(defaultPub(), pubDraft.fields) : defaultPub(),
+    pubSig: pubDraft && pubDraft.sig ? merge(defaultSig(), pubDraft.sig) : defaultSig(),
+    cottage: cottageDraft && cottageDraft.fields ? merge(defaultCottage(), cottageDraft.fields) : defaultCottage(),
+    cottageSig: cottageDraft && cottageDraft.sig ? merge(defaultSig(), cottageDraft.sig) : defaultSig()
+  };
+
+  function saveDraft(type) {
+    if (type === "pub") storeSet(DRAFT_PUB, { fields: state.pub, sig: state.pubSig });
+    else storeSet(DRAFT_COTTAGE, { fields: state.cottage, sig: state.cottageSig });
+  }
+
+  /* ---------- logo (for paper + downloads) ---------- */
+  var LOGO_SVG =
+    '<svg width="84" height="84" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="No Vacancies logo">' +
+    '<circle cx="100" cy="100" r="94" fill="none" stroke="#c9a544" stroke-width="2.5"/>' +
+    '<circle cx="100" cy="100" r="86" fill="none" stroke="#8a6d2f" stroke-width="1"/>' +
+    '<g fill="none" stroke="#e3c565" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M34 96 L72 58 L104 88 L128 66 L166 96"/><path d="M44 96 V142 H156 V96"/><path d="M104 88 V142"/>' +
+    '<path d="M56 72 V56 H68 V64"/><path d="M140 80 V66 H150 V86"/>' +
+    '<path d="M72 96 V108"/><rect x="62" y="108" width="20" height="16" rx="2"/>' +
+    '<path d="M84 142 V116 H96 V142"/><rect x="50" y="112" width="12" height="14"/>' +
+    '<path d="M118 142 V118 H130 V142"/><rect x="138" y="110" width="13" height="13"/>' +
+    '<path d="M138 116.5 H151 M144.5 110 V123"/><path d="M30 152 H170" stroke-width="3"/></g></svg>';
+
+  /* ---------- agreement documents ---------- */
+  function paperShell(title, subtitle, inner, footerNote) {
+    return '<article class="paper">' +
+      '<header class="paper-head">' + LOGO_SVG +
+      '<p class="pname">NO VACANCIES</p><p class="pstrap">WE FILL ROOMS</p></header>' +
+      '<div class="paper-body"><h2>' + esc(title) + '</h2><p class="psub">' + esc(subtitle) + '</p>' +
+      inner +
+      '<p class="pfoot">' + esc(footerNote) + '</p>' +
+      '<p class="pcontact">hello@novacanciesuk.co.uk · novacanciesuk.co.uk</p>' +
+      '</div></article>';
+  }
+  function parties(lines) {
+    return '<div class="parties">' + lines.map(function (l) { return "<p>" + esc(l) + "</p>"; }).join("") + "</div>";
+  }
+  function section(heading, items) {
+    return "<h3>" + esc(heading) + "</h3><ul>" +
+      items.map(function (i) { return "<li>" + esc(i) + "</li>"; }).join("") + "</ul>";
+  }
+  function sigBlock(sig, clientLabel) {
+    if (!sig) return "";
+    var fee = sig.feeTaken
+      ? '<div class="fee-line">Setup fee taken by card today: ' + esc(money(sig.feeAmount)) + "</div>"
+      : "";
+    function cell(label, img, printed, date) {
+      return '<div class="sig-cell">' +
+        (img ? '<img src="' + img + '" alt="Signature">' : '<div style="height:110px;border-bottom:2px solid #8a6d2f"></div>') +
+        '<p class="who">' + esc(label) + "</p>" +
+        '<p class="meta">' + esc(blank(printed, "[printed name]")) + " · " + esc(longDate(date)) + "</p></div>";
+    }
+    return fee + '<div class="sig-grid">' +
+      cell("Signed for No Vacancies", sig.sigNv, sig.printedNv, sig.dateNv) +
+      cell(clientLabel, sig.sigClient, sig.printedClient, sig.dateClient) +
+      "</div>";
+  }
+
+  function pubDoc(f, sig) {
+    var lines = [
+      "Between: Mark Heath, trading as No Vacancies (“No Vacancies”)",
+      "And: " + blank(f.venueName, "[venue name]") +
+        (String(f.venueAddress || "").trim() ? ", " + String(f.venueAddress).trim() : "") + " (“the Venue”)",
+      "Start date: " + longDate(f.startDate) + "   ·   Initial term end date: " + longDate(f.endDate)
+    ];
+    if (String(f.contactName || "").trim()) {
+      lines.push("Venue contact: " + String(f.contactName).trim() +
+        (String(f.contactEmail || "").trim() ? " · " + String(f.contactEmail).trim() : "") +
+        (String(f.contactPhone || "").trim() ? " · " + String(f.contactPhone).trim() : ""));
+    }
+    var inner = parties(lines) +
+      section("1. What No Vacancies will do", [
+        "Audit and rebuild the Venue’s Booking.com listing: description, room details, photo order/captions, facilities, policies and accuracy checks.",
+        "Check and adjust prices weekly against local competitors and demand, within any minimum/maximum rates agreed with the Venue.",
+        "Keep availability accurate using information provided by the Venue.",
+        "Reply to new guest reviews within 48 hours, in a tone agreed with the Venue.",
+        "Send a one-page monthly report: listing score, views, bookings, room revenue and changes made.",
+        "Suggest improvements to increase direct bookings and food/drink spend from staying guests."
+      ]) +
+      section("2. What the Venue will do", [
+        "Keep the Booking.com listing and all guest payments in the Venue’s name.",
+        "Add No Vacancies as a user on the Booking.com extranet and provide accurate room, rate and policy information.",
+        "Provide one named contact for decisions and tell No Vacancies promptly about closures, functions, maintenance or availability changes.",
+        "Remain responsible for the rooms, guests, staffing, safety, licensing and legal compliance."
+      ]) +
+      section("3. Fees", [
+        "Setup fee: " + money(f.setupFee) + ", payable before work starts.",
+        "Introductory management fee: " + money(f.monthlyInitial) + " per month, payable monthly in advance, for the initial 90 days.",
+        "After the initial 90 days, if both sides agree to continue: " + money(f.monthlyAfter) + " per month with a 6-month minimum term, then rolling monthly (see section 6).",
+        "Booking.com commission and any other channel fees are separate and remain the Venue’s responsibility.",
+        "Late payment: No Vacancies may pause work until payment is received."
+      ]) +
+      section("4. Ending the agreement", [
+        "Either side may end the initial 90 days with 14 days’ written notice (email is fine).",
+        "After the initial 90 days, either side may end with 30 days’ written notice.",
+        "Fees already paid for work done or the current month are not refundable, except where No Vacancies has not started the work paid for.",
+        "On ending, the Venue removes No Vacancies’ extranet access and No Vacancies stops managing the listing."
+      ]) +
+      section("5. Fair terms", [
+        "No Vacancies will not create duplicate listings or advertise the Venue’s rooms anywhere else without written agreement.",
+        "No Vacancies does not handle guest money and is not responsible for guest stays, cancellations, no-shows or chargebacks.",
+        "Booking levels depend on price, availability, reviews, demand and the guest experience. No particular booking volume or revenue is guaranteed.",
+        "With the Venue’s permission, No Vacancies may use anonymised or agreed before-and-after results as a case study.",
+        "Both sides will keep each other’s non-public business information confidential."
+      ]) +
+      section("6. Continuation and protection of work", [
+        "If the Venue continues after the initial 90 days, the agreement runs for a minimum term of 6 months at " + money(f.monthlyAfter) + " per month, then rolling monthly.",
+        "If the Venue ends during that 6-month minimum term other than for No Vacancies’ material breach, the Venue will pay an early termination fee equal to 50% of the management fees remaining in the minimum term.",
+        "The setup fee is non-refundable once listing work has started.",
+        "The Venue’s listing, guest reviews and booking history remain the Venue’s. No Vacancies’ reports, pricing strategy documents, templates, systems and know-how remain No Vacancies’ intellectual property and may not be copied or passed to another provider.",
+        "On ending, No Vacancies will provide a brief handover note of current settings; ongoing pricing, review management and reporting stop at the end of the notice period."
+      ]) +
+      sigBlock(sig, "Signed for the Venue");
+    return paperShell("Listing Management Agreement", "Initial 90 days", inner,
+      "Plain-English listing management agreement.");
+  }
+
+  function cottageDoc(f, sig) {
+    var pct = blank(f.percentage, "15");
+    var num = Number(f.numProperties);
+    var numLabel = isFinite(num) && num > 0 ? String(num) : "1";
+    var lines = [
+      "Between: Mark Heath, trading as No Vacancies (“No Vacancies”)",
+      "And: " + blank(f.ownerName, "[owner name]") + " (“the Owner”)",
+      "Property: " + blank(f.propertyNames, "[property name(s)]") +
+        (String(f.propertyAddress || "").trim() ? ", " + String(f.propertyAddress).trim() : "") +
+        " (" + numLabel + " " + (numLabel === "1" ? "property" : "properties") + ")",
+      "Start date: " + longDate(f.startDate)
+    ];
+    if (String(f.contactEmail || "").trim() || String(f.contactPhone || "").trim()) {
+      lines.push("Owner contact:" +
+        (String(f.contactEmail || "").trim() ? " " + String(f.contactEmail).trim() : "") +
+        (String(f.contactPhone || "").trim() ? " · " + String(f.contactPhone).trim() : ""));
+    }
+    var inner = parties(lines) +
+      section("1. What No Vacancies will do", [
+        "Rebuild the listings: photos, description, pricing and policies.",
+        "Set and adjust prices by season, weekends and local demand.",
+        "Answer guest enquiries and messages before arrival.",
+        "Keep calendars accurate across Airbnb, Booking.com and Vrbo.",
+        "Reply to reviews.",
+        "Send one short monthly report: bookings, occupancy and revenue."
+      ]) +
+      section("2. Fees", [
+        "Setup fee: " + money(f.setupFeeTotal) + " in total, payable before work starts and non-refundable once listing work has started.",
+        "Management fee: " + pct + "% of booking revenue (nightly rate × nights booked, before platform and cleaning fees), invoiced monthly on completed bookings and payable within 14 days.",
+        "No bookings, no management fee.",
+        "Platform fees and cleaning fees are separate and remain the Owner’s responsibility."
+      ]) +
+      section("3. What the Owner will do", [
+        "Keep the listings and all guest money in the Owner’s name. No Vacancies never handles guest payments.",
+        "Remain responsible for cleaning and changeovers, maintenance, repairs and emergencies, check-in and keys, and anything guests need while staying.",
+        "Remain responsible for insurance, safety, tax and legal compliance.",
+        "Tell No Vacancies about owner stays and closures so the calendar stays right."
+      ]) +
+      section("4. Ending the agreement", [
+        "Either side may stop this agreement with 30 days’ written notice (email is fine), after the first 90 days.",
+        "Bookings already taken are honoured if either side stops, and the management fee still applies to them.",
+        "On ending, the Owner removes No Vacancies’ access to the listings and No Vacancies stops managing them."
+      ]) +
+      section("5. Fair terms", [
+        "No Vacancies does not handle guest money and is not responsible for guest stays, cancellations, no-shows or chargebacks.",
+        "Booking levels depend on price, availability, reviews and demand. No booking volume or income is guaranteed.",
+        "The Owner’s listings, guest reviews and booking history remain the Owner’s. No Vacancies’ reports, pricing documents, templates, systems and know-how remain No Vacancies’ intellectual property and may not be copied or passed to another provider.",
+        "Both sides will keep each other’s non-public business information confidential."
+      ]) +
+      sigBlock(sig, "Signed for the Owner");
+    return paperShell("Cottage Lettings Agreement", "Listings, pricing, bookings & guest messages", inner,
+      "Plain-English cottage lettings agreement.");
+  }
+
+  function docFor(type, fields, sig) {
+    return type === "pub" ? pubDoc(fields, sig) : cottageDoc(fields, sig);
+  }
+  function titleFor(type, fields) {
+    if (type === "pub") return blank(fields.venueName, "Pub agreement");
+    return blank(fields.propertyNames, blank(fields.ownerName, "Cottage agreement"));
+  }
+
+  /* ---------- standalone download ---------- */
+  var DOWNLOAD_CSS =
+    "body{margin:0;background:#0a0906;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;padding:24px 16px}" +
+    ".paper{max-width:860px;margin:0 auto;background:#fdfaf2;color:#241d10;border-radius:18px;overflow:hidden}" +
+    ".paper-head{background:#0a0906;text-align:center;padding:24px 18px 20px}" +
+    ".pname{font-family:Georgia,serif;color:#f5efe0;font-size:24px;letter-spacing:.3em;text-indent:.3em;margin:8px 0 2px}" +
+    ".pstrap{color:#e3c565;font-weight:700;letter-spacing:.42em;text-indent:.42em;font-size:12px;margin:0}" +
+    ".paper-body{padding:28px 40px 34px}h2{font-family:Georgia,serif;text-align:center;font-size:30px;margin:0 0 4px}" +
+    ".psub{text-align:center;color:#8a6d2f;font-weight:700;letter-spacing:.22em;text-transform:uppercase;font-size:15px;margin:0 0 8px}" +
+    ".parties{background:#faf5e6;border:1px solid #e0d2a8;border-radius:12px;padding:16px 20px;margin:20px 0 6px}" +
+    ".parties p{margin:4px 0;font-size:19px;line-height:1.55}" +
+    "h3{color:#8a6d2f;text-transform:uppercase;letter-spacing:.13em;font-size:17px;margin:26px 0 8px}" +
+    "ul{margin:0;padding-left:26px}li{font-size:19px;margin:6px 0;line-height:1.55}" +
+    ".pfoot{text-align:center;color:#6b5f45;font-style:italic;margin:30px 0 4px;font-size:18px}" +
+    ".pcontact{text-align:center;color:#6b5f45;margin:0;font-size:18px}" +
+    ".sig-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:30px}" +
+    ".sig-cell img{display:block;width:100%;height:110px;object-fit:contain;object-position:left bottom;border-bottom:2px solid #8a6d2f;background:#fff}" +
+    ".sig-cell .who{font-weight:700;margin:8px 0 2px;font-size:18px}" +
+    ".sig-cell .meta{color:#6b5f45;margin:0;font-size:17px}" +
+    ".fee-line{margin-top:22px;background:#faf5e6;border:1px solid #e0d2a8;border-radius:12px;padding:14px 20px;font-size:19px;font-weight:600}" +
+    "@media(max-width:640px){.sig-grid{grid-template-columns:1fr}.paper-body{padding:24px 20px 30px}}" +
+    "@media print{body{background:#fff;padding:0}.paper{border-radius:0;max-width:none}" +
+    ".paper-head,.parties,.fee-line{-webkit-print-color-adjust:exact;print-color-adjust:exact}}";
+
+  function downloadSigned(type, fields, sig) {
+    var name = titleFor(type, fields).replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-") || "agreement";
+    var html = "<!doctype html>\n<html lang=\"en-GB\"><head><meta charset=\"utf-8\">" +
+      "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">" +
+      "<title>No Vacancies — signed agreement — " + esc(titleFor(type, fields)) + "</title>" +
+      "<style>" + DOWNLOAD_CSS + "</style></head><body>" +
+      docFor(type, fields, sig) +
+      "</body></html>";
+    var a = document.createElement("a");
+    a.download = "no-vacancies-signed-" + name.toLowerCase() + "-" + todayIso() + ".html";
+    var url = null;
+    try {
+      if (!window.Blob || !window.URL || !URL.createObjectURL) throw new Error("no blob urls");
+      url = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+      a.href = url;
+    } catch (e) {
+      a.href = "data:text/html;charset=utf-8," + encodeURIComponent(html);
+    }
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    if (url) setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 4000);
+  }
+
+  /* ---------- views ---------- */
+  var currentView = "home";
+  function showView(name) {
+    currentView = name;
+    var sections = document.querySelectorAll("section.view");
+    for (var i = 0; i < sections.length; i++) {
+      if (sections[i].id === "view-" + name) addClass(sections[i], "active");
+      else removeClass(sections[i], "active");
+    }
+    try { window.scrollTo(0, 0); } catch (e) {}
+    if (name === "pub-form") { renderPreview("pub"); initPads(); }
+    if (name === "cottage-form") { renderPreview("cottage"); initPads(); }
+    if (name === "saved") renderSavedList();
+  }
+  each(document.querySelectorAll("[data-go]"), function (btn) {
+    btn.addEventListener("click", function (e) {
+      if (e && e.preventDefault) e.preventDefault();
+      showView(btn.getAttribute("data-go"));
+    });
+  });
+  /* If the address hash changes anyway (e.g. reopened from a link), follow
+     it — but taps above work whether or not hashchange ever fires. */
+  try {
+    window.addEventListener("hashchange", function () {
+      var name = viewFromHash();
+      if (name && name !== currentView) showView(name);
+    });
+  } catch (e) {}
+  function viewFromHash() {
+    try {
+      var h = String(window.location.hash || "").replace(/^#/, "");
+      if (h.indexOf("view-") === 0) {
+        var name = h.substring(5);
+        if ($(h)) return name;
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  /* ---------- form binding ---------- */
+  function getPath(path) {
+    var parts = path.split(".");
+    return state[parts[0]][parts[1]];
+  }
+  function setPath(path, value) {
+    var parts = path.split(".");
+    state[parts[0]][parts[1]] = value;
+  }
+  function typeOfPath(path) {
+    return path.indexOf("pub") === 0 ? "pub" : "cottage";
+  }
+
+  function syncInputs() {
+    each(document.querySelectorAll("[data-bind]"), function (input) {
+      var v = getPath(input.getAttribute("data-bind"));
+      if (input.value !== String(v == null ? "" : v)) input.value = v == null ? "" : v;
+    });
+    each(document.querySelectorAll("[data-bind-check]"), function (input) {
+      input.checked = !!getPath(input.getAttribute("data-bind-check"));
+    });
+    $("pub-feeAmountWrap").style.display = state.pubSig.feeTaken ? "" : "none";
+    $("cot-feeAmountWrap").style.display = state.cottageSig.feeTaken ? "" : "none";
+  }
+
+  function renderPreview(type) {
+    if (type === "pub") $("pub-preview").innerHTML = pubDoc(state.pub, null);
+    else $("cottage-preview").innerHTML = cottageDoc(state.cottage, null);
+  }
+
+  each(document.querySelectorAll("[data-bind]"), function (input) {
+    input.addEventListener("input", function () {
+      var path = input.getAttribute("data-bind");
+      setPath(path, input.value);
+      var type = typeOfPath(path);
+
+      if (path === "pub.startDate" && !state.pub.endTouched) {
+        state.pub.endDate = addDaysIso(state.pub.startDate, 90);
+      }
+      if (path === "pub.endDate") state.pub.endTouched = true;
+      if (path === "cottage.numProperties" && !state.cottage.setupTouched) {
+        var n = Number(state.cottage.numProperties);
+        if (isFinite(n) && n > 0) state.cottage.setupFeeTotal = String(250 * n);
+      }
+      if (path === "cottage.setupFeeTotal") state.cottage.setupTouched = true;
+      if (path === "pubSig.feeAmount") state.pubSig.feeTouched = true;
+      if (path === "cottageSig.feeAmount") state.cottageSig.feeTouched = true;
+
+      saveDraft(type);
+      syncInputs();
+      renderPreview(type);
+    });
+  });
+  each(document.querySelectorAll("[data-bind-check]"), function (input) {
+    input.addEventListener("change", function () {
+      var path = input.getAttribute("data-bind-check");
+      setPath(path, input.checked);
+      var type = typeOfPath(path);
+      var sig = type === "pub" ? state.pubSig : state.cottageSig;
+      if (input.checked && !sig.feeTouched) {
+        sig.feeAmount = type === "pub" ? state.pub.setupFee : state.cottage.setupFeeTotal;
+      }
+      saveDraft(type);
+      syncInputs();
+    });
+  });
+
+  /* ---------- signature pads ---------- */
+  var pads = {}; // id -> {canvas, ctx, drawing, last, type, key}
+  function registerPad(id, type, key) {
+    var canvas = $(id);
+    if (!canvas) return;
+    pads[id] = { canvas: canvas, ctx: null, drawing: false, last: null, type: type, key: key, sized: false };
+    function start(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      initPads(); /* size the pad first if navigation never initialised it */
+      var p = pads[id];
+      if (!p.ctx) return;
+      p.drawing = true;
+      p.last = padPoint(p, e);
+      drawDot(p, p.last);
+    }
+    function move(e) {
+      var p = pads[id];
+      if (!p.drawing || !p.ctx) return;
+      if (e && e.preventDefault) e.preventDefault();
+      var pt = padPoint(p, e);
+      p.ctx.beginPath();
+      p.ctx.moveTo(p.last.x, p.last.y);
+      p.ctx.lineTo(pt.x, pt.y);
+      p.ctx.stroke();
+      p.last = pt;
+    }
+    function end(e) {
+      var p = pads[id];
+      if (!p.drawing) return;
+      if (e && e.preventDefault) e.preventDefault();
+      p.drawing = false;
+      var sig = p.type === "pub" ? state.pubSig : state.cottageSig;
+      try { sig[p.key] = p.canvas.toDataURL("image/png"); } catch (err) {}
+      saveDraft(p.type);
+    }
+    if (window.PointerEvent) {
+      canvas.addEventListener("pointerdown", function (e) {
+        try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+        start(e);
+      });
+      canvas.addEventListener("pointermove", move);
+      canvas.addEventListener("pointerup", end);
+      canvas.addEventListener("pointercancel", end);
+    } else {
+      /* Older WebViews: touch + mouse instead of pointer events. */
+      canvas.addEventListener("touchstart", start, false);
+      canvas.addEventListener("touchmove", move, false);
+      canvas.addEventListener("touchend", end, false);
+      canvas.addEventListener("touchcancel", end, false);
+      canvas.addEventListener("mousedown", start, false);
+      canvas.addEventListener("mousemove", move, false);
+      canvas.addEventListener("mouseup", end, false);
+      canvas.addEventListener("mouseleave", end, false);
+    }
+  }
+  function padPoint(p, e) {
+    var rect = p.canvas.getBoundingClientRect();
+    var src = e;
+    if (e.touches && e.touches.length) src = e.touches[0];
+    else if (e.changedTouches && e.changedTouches.length) src = e.changedTouches[0];
+    return { x: src.clientX - rect.left, y: src.clientY - rect.top };
+  }
+  function drawDot(p, pt) {
+    if (!p.ctx) return;
+    p.ctx.beginPath();
+    p.ctx.arc(pt.x, pt.y, 1.4, 0, Math.PI * 2);
+    p.ctx.fill();
+  }
+  function initPads() {
+    each(Object.keys(pads), function (id) {
+      var p = pads[id];
+      var rect = p.canvas.getBoundingClientRect();
+      if (rect.width === 0) return; // hidden view
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var targetW = Math.round(rect.width * dpr);
+      if (p.sized && p.canvas.width === targetW) return;
+      var sig = p.type === "pub" ? state.pubSig : state.cottageSig;
+      var existing = sig[p.key];
+      p.canvas.width = targetW;
+      p.canvas.height = Math.round(190 * dpr);
+      try { p.ctx = p.canvas.getContext("2d"); } catch (e) { p.ctx = null; }
+      if (!p.ctx) return;
+      p.ctx.scale(dpr, dpr);
+      p.ctx.lineWidth = 2.6;
+      p.ctx.lineCap = "round";
+      p.ctx.lineJoin = "round";
+      p.ctx.strokeStyle = "#1a1408";
+      p.ctx.fillStyle = "#1a1408";
+      p.sized = true;
+      if (existing) {
+        var img = new Image();
+        img.onload = function () {
+          // draw at CSS-pixel size (context already scaled by dpr)
+          p.ctx.drawImage(img, 0, 0, rect.width, 190);
+        };
+        img.src = existing;
+      }
+    });
+  }
+  registerPad("sig-pub-nv", "pub", "sigNv");
+  registerPad("sig-pub-client", "pub", "sigClient");
+  registerPad("sig-cot-nv", "cottage", "sigNv");
+  registerPad("sig-cot-client", "cottage", "sigClient");
+
+  each(document.querySelectorAll("[data-clear]"), function (btn) {
+    btn.addEventListener("click", function () {
+      var id = btn.getAttribute("data-clear");
+      var p = pads[id];
+      if (!p || !p.ctx) return;
+      var rect = p.canvas.getBoundingClientRect();
+      p.ctx.clearRect(0, 0, rect.width, 190);
+      var sig = p.type === "pub" ? state.pubSig : state.cottageSig;
+      sig[p.key] = null;
+      saveDraft(p.type);
+    });
+  });
+
+  var resizeTimer = null;
+  window.addEventListener("resize", function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () {
+      each(Object.keys(pads), function (id) { pads[id].sized = false; });
+      initPads();
+    }, 250);
+  });
+
+  /* ---------- validate / save / download from form ---------- */
+  function validate(type) {
+    var fields = type === "pub" ? state.pub : state.cottage;
+    var sig = type === "pub" ? state.pubSig : state.cottageSig;
+    var problems = [];
+    if (type === "pub" && !String(fields.venueName).trim()) problems.push("the venue name");
+    if (type === "cottage" && !String(fields.ownerName).trim()) problems.push("the owner name");
+    if (!String(sig.printedNv).trim()) problems.push("your printed name");
+    if (!sig.sigNv) problems.push("your signature");
+    if (!String(sig.printedClient).trim())
+      problems.push(type === "pub" ? "the venue’s printed name" : "the owner’s printed name");
+    if (!sig.sigClient)
+      problems.push(type === "pub" ? "the venue’s signature" : "the owner’s signature");
+    if (sig.feeTaken && !(Number(sig.feeAmount) > 0)) problems.push("the amount taken by card");
+    return problems;
+  }
+  function showError(type, msg) {
+    var el = $(type === "pub" ? "pub-error" : "cottage-error");
+    if (msg) {
+      el.textContent = msg; addClass(el, "show");
+      try { el.scrollIntoView(); } catch (e) {}
+    } else { el.textContent = ""; removeClass(el, "show"); }
+  }
+  function checked(type) {
+    var problems = validate(type);
+    if (problems.length) {
+      showError(type, "Nearly there — still needed: " + problems.join(", ") + ".");
+      return false;
+    }
+    showError(type, null);
+    return true;
+  }
+
+  function loadSaved() {
+    var list = storeGet(SAVED_KEY, []);
+    return Array.isArray(list) ? list : [];
+  }
+
+  function saveAgreement(type) {
+    if (!checked(type)) return;
+    var fields = type === "pub" ? state.pub : state.cottage;
+    var sig = type === "pub" ? state.pubSig : state.cottageSig;
+    var record = {
+      id: "a" + Date.now() + Math.floor(Math.random() * 100000),
+      type: type,
+      title: titleFor(type, fields),
+      fields: JSON.parse(JSON.stringify(fields)),
+      sig: JSON.parse(JSON.stringify(sig)),
+      savedAt: new Date().toISOString()
+    };
+    var list = loadSaved();
+    list.unshift(record);
+    if (!storeSet(SAVED_KEY, list)) {
+      showError(type, "This tablet’s browser storage is full, so it couldn’t save here. Tap “Download signed copy” to keep the signed file instead.");
+      return;
+    }
+    // clear the draft so the next client starts fresh
+    if (type === "pub") { state.pub = defaultPub(); state.pubSig = defaultSig(); storeRemove(DRAFT_PUB); }
+    else { state.cottage = defaultCottage(); state.cottageSig = defaultSig(); storeRemove(DRAFT_COTTAGE); }
+    resetPads(type);
+    syncInputs();
+    renderPreview(type);
+    openSaved(record.id, storageOK
+      ? "Saved on this tablet. Download a signed copy now so you’ve also got a file to email."
+      : "Saved for now, but this viewer blocks saving on the tablet — it will be gone when this page closes. Download a signed copy now, and open this file in Chrome next time so saving sticks.");
+  }
+
+  function resetPads(type) {
+    each(Object.keys(pads), function (id) {
+      var p = pads[id];
+      if (p.type !== type || !p.ctx) return;
+      var rect = p.canvas.getBoundingClientRect();
+      p.ctx.clearRect(0, 0, rect.width, 190);
+    });
+  }
+
+  $("pub-save").addEventListener("click", function () { saveAgreement("pub"); });
+  $("cottage-save").addEventListener("click", function () { saveAgreement("cottage"); });
+  $("pub-download").addEventListener("click", function () {
+    if (checked("pub")) downloadSigned("pub", state.pub, state.pubSig);
+  });
+  $("cottage-download").addEventListener("click", function () {
+    if (checked("cottage")) downloadSigned("cottage", state.cottage, state.cottageSig);
+  });
+
+  /* clear-form two-step */
+  function armClear(btnId, type, label) {
+    var btn = $(btnId);
+    var armed = false, timer = null;
+    btn.addEventListener("click", function () {
+      if (!armed) {
+        armed = true;
+        btn.textContent = "Tap again to clear everything on this form";
+        timer = setTimeout(function () { armed = false; btn.textContent = label; }, 5000);
+        return;
+      }
+      clearTimeout(timer);
+      armed = false;
+      btn.textContent = label;
+      if (type === "pub") { state.pub = defaultPub(); state.pubSig = defaultSig(); storeRemove(DRAFT_PUB); }
+      else { state.cottage = defaultCottage(); state.cottageSig = defaultSig(); storeRemove(DRAFT_COTTAGE); }
+      resetPads(type);
+      syncInputs();
+      renderPreview(type);
+      showError(type, null);
+      window.scrollTo(0, 0);
+    });
+  }
+  armClear("pub-clear", "pub", "Start again — clear this form");
+  armClear("cottage-clear", "cottage", "Start again — clear this form");
+
+  /* ---------- saved list & detail ---------- */
+  var openId = null;
+  function renderSavedList() {
+    var list = loadSaved();
+    var el = $("saved-list");
+    if (!list.length) {
+      el.innerHTML = '<div class="card"><p style="margin:0">Nothing saved yet. When you sign an agreement and tap “Save signed agreement”, it will appear here.</p></div>';
+      return;
+    }
+    el.innerHTML = list.map(function (r) {
+      var when = new Date(r.savedAt);
+      var whenText = isNaN(when.getTime()) ? "" : longDate(
+        when.getFullYear() + "-" +
+        (when.getMonth() + 1 < 10 ? "0" : "") + (when.getMonth() + 1) + "-" +
+        (when.getDate() < 10 ? "0" : "") + when.getDate());
+      var kind = r.type === "pub" ? "Pub / inn agreement" : "Cottage agreement";
+      var fee = r.sig && r.sig.feeTaken ? " · Setup fee taken by card: " + money(r.sig.feeAmount) : "";
+      return '<div class="saved-item"><h3>' + esc(r.title) + "</h3>" +
+        "<p>" + esc(kind) + " · Signed " + esc(whenText) + esc(fee) + "</p>" +
+        '<button class="btn" data-open="' + esc(r.id) + '">View signed agreement</button></div>';
+    }).join("");
+    each(el.querySelectorAll("[data-open]"), function (btn) {
+      btn.addEventListener("click", function () { openSaved(btn.getAttribute("data-open"), null); });
+    });
+  }
+
+  function openSaved(id, bannerText) {
+    var list = loadSaved();
+    var record = null;
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) record = list[i];
+    if (!record) { showView("saved"); return; }
+    openId = id;
+    $("saved-detail-doc").innerHTML = docFor(record.type, record.fields, record.sig);
+    var banner = $("detail-banner");
+    if (bannerText) { banner.textContent = bannerText; banner.style.display = ""; }
+    else banner.style.display = "none";
+    var del = $("detail-delete");
+    del.textContent = "Delete this agreement";
+    deleteArmed = false;
+    showView("saved-detail");
+  }
+
+  $("detail-download").addEventListener("click", function () {
+    var list = loadSaved();
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === openId) { downloadSigned(list[i].type, list[i].fields, list[i].sig); return; }
+    }
+  });
+
+  var deleteArmed = false, deleteTimer = null;
+  $("detail-delete").addEventListener("click", function () {
+    var btn = $("detail-delete");
+    if (!deleteArmed) {
+      deleteArmed = true;
+      btn.textContent = "Tap again to delete it for good";
+      deleteTimer = setTimeout(function () {
+        deleteArmed = false;
+        btn.textContent = "Delete this agreement";
+      }, 5000);
+      return;
+    }
+    clearTimeout(deleteTimer);
+    deleteArmed = false;
+    var list = loadSaved().filter(function (r) { return r.id !== openId; });
+    storeSet(SAVED_KEY, list);
+    openId = null;
+    showView("saved");
+  });
+
+  /* ---------- start ---------- */
+  syncInputs();
+  renderPreview("pub");
+  renderPreview("cottage");
+  if (!storageOK) {
+    var note = $("storage-note");
+    if (note) note.style.display = "block";
+  }
+  var initialView = viewFromHash();
+  if (initialView) showView(initialView);
+  /* Script ran end to end: from here the .active class (not :target)
+     decides which screen shows, so taps never depend on the hash. */
+  addClass(document.documentElement, "js-nav");
+})();
+</script>
+</body>
+</html>

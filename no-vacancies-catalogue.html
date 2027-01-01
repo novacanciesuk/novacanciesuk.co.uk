@@ -1,0 +1,1055 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>No Vacancies — We Fill Rooms</title>
+<script>document.documentElement.className += ' js-book';</script>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #070605;
+    background: radial-gradient(120% 90% at 50% 0%, #1c1810 0%, #070605 62%);
+    color: #f3ead2;
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 20px;
+    line-height: 1.55;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  h1, h2, h3, .serif { font-family: Georgia, "Times New Roman", Times, serif; font-weight: normal; }
+  a { color: #e3c565; }
+
+  /* ---------- Book frame ---------- */
+  .stage { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+  .book {
+    flex: 1 1 auto; position: relative; width: 100%; max-width: 900px; margin: 0 auto;
+    touch-action: pan-y;
+    -webkit-user-select: none; user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .page {
+    background: linear-gradient(160deg, #171410 0%, #100e0a 55%, #0c0a07 100%);
+    border: 1px solid #4a3d1c;
+    border-radius: 6px 14px 14px 6px;
+    box-shadow: 0 18px 50px rgba(0,0,0,.75), inset 14px 0 28px -18px rgba(0,0,0,.9);
+    margin: 14px 12px;
+    overflow: hidden;
+  }
+  .sheet {
+    border: 1px solid rgba(201,162,39,.45);
+    margin: 12px;
+    padding: 34px 30px 44px;
+  }
+  /* Book mode (only when JS runs): one page at a time. Dragging the corner
+     curls the page over following the finger — the front is clipped to the
+     fold line, the darker reverse of the page shows as the flap, and the
+     next page is revealed underneath. Without JS every page simply stacks
+     and scrolls — nothing is hidden. */
+  .js-book .stage { height: 100vh; height: 100dvh; min-height: 0; }
+  .js-book .book { overflow: hidden; perspective: 1600px; }
+  .js-book .page {
+    position: absolute; top: 10px; bottom: 10px; left: 12px; right: 12px;
+    margin: 0; display: none;
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transition: transform .55s ease, opacity .45s ease, visibility 0s linear .55s;
+    will-change: clip-path;
+  }
+  /* Slide turn, kept only as the fallback if clip-path is unsupported */
+  .js-book .page.is-before { display: block; transform: translateX(-104%) rotateY(16deg); transform-origin: right center; }
+  .js-book .page.is-after  { display: block; transform: translateX(104%) rotateY(-16deg); transform-origin: left center; }
+  .js-book .page.is-current {
+    display: block;
+    transform: none; opacity: 1; visibility: visible; pointer-events: auto; z-index: 2;
+    transition: transform .55s ease, opacity .35s ease, visibility 0s;
+  }
+  .js-book .page.is-under {
+    display: block; transform: none; opacity: 1; visibility: visible;
+    pointer-events: none; z-index: 1; transition: none;
+  }
+  .js-book .page.is-turning {
+    display: block; transform: none; opacity: 1; visibility: visible;
+    pointer-events: none; z-index: 3; transition: none; box-shadow: none;
+  }
+  /* The sheet scrolls inside the page, so the page itself can be clipped
+     to the fold while long agreement pages still scroll vertically. */
+  .js-book .sheet {
+    height: calc(100% - 24px);
+    overflow-y: auto; -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+  }
+
+  /* Curl layers, stacked over the turning page, same box as the page */
+  .curl-layer { display: none; }
+  .js-book .curl-layer {
+    position: absolute; top: 10px; bottom: 10px; left: 12px; right: 12px;
+    pointer-events: none;
+    border-radius: 6px 14px 14px 6px;
+    will-change: clip-path;
+  }
+  #turnShadow { z-index: 4; background: rgba(0,0,0,.42); }
+  #turnShade { z-index: 4; overflow: hidden; }
+  #shadeStrip {
+    position: absolute; width: 120px;
+    background: linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 42%, rgba(0,0,0,.20) 76%, rgba(0,0,0,.58) 100%);
+  }
+  #turnBack {
+    z-index: 5; overflow: hidden;
+    background: linear-gradient(135deg, #3a2c13 0%, #1c150a 55%, #0f0b05 100%);
+  }
+  .back-border {
+    position: absolute; top: 12px; right: 12px; bottom: 12px; left: 12px;
+    border: 1px solid rgba(227,197,101,.4); border-radius: 4px;
+  }
+  .back-diamond {
+    position: absolute; left: 50%; top: 50%; width: 26px; height: 26px;
+    border: 2px solid rgba(227,197,101,.55);
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+  #backStrip {
+    position: absolute; width: 130px;
+    background: linear-gradient(to right, rgba(255,238,190,.34) 0%, rgba(255,238,190,.10) 30%, rgba(0,0,0,0) 62%, rgba(0,0,0,.42) 100%);
+  }
+
+  /* Curled corner hints — the page corner lifted, inviting a drag */
+  .dog-ear { display: none; }
+  .js-book .dog-ear {
+    position: absolute; bottom: 10px; z-index: 6; pointer-events: none;
+  }
+  #dogEarNext {
+    right: 12px; width: 76px; height: 76px;
+    background: linear-gradient(315deg, #171208 0%, #3d2f14 52%, #8a6f1a 84%, #e3c565 100%);
+    -webkit-clip-path: polygon(100% 0, 100% 100%, 0 100%);
+    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+    filter: drop-shadow(-5px -5px 7px rgba(0,0,0,.6));
+    animation: dogEarNextPulse 2.6s ease-in-out infinite;
+  }
+  #dogEarPrev {
+    left: 12px; width: 56px; height: 56px; opacity: .85;
+    background: linear-gradient(45deg, #171208 0%, #3d2f14 52%, #8a6f1a 84%, #e3c565 100%);
+    -webkit-clip-path: polygon(0 0, 0 100%, 100% 100%);
+    clip-path: polygon(0 0, 0 100%, 100% 100%);
+    filter: drop-shadow(5px -5px 7px rgba(0,0,0,.6));
+    animation: dogEarPrevPulse 2.6s ease-in-out infinite;
+  }
+  @keyframes dogEarNextPulse {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(-4px, -4px); }
+  }
+  @keyframes dogEarPrevPulse {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(4px, -4px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .js-book .page { transition: opacity .15s ease, visibility 0s linear .15s; transform: none !important; }
+    .js-book .page.is-current { transition: opacity .15s ease, visibility 0s; }
+    .js-book .dog-ear { animation: none; }
+  }
+
+  /* ---------- Page number ----------
+     No buttons or bar: the book fills the screen and pages turn by
+     dragging the curled corner or tapping an edge. Just a small,
+     discreet folio number at the foot of the page, like a real book. */
+  .page-number { display: none; }
+  .js-book .page-number {
+    display: block;
+    position: absolute; left: 50%; bottom: 22px; z-index: 7;
+    transform: translateX(-50%);
+    pointer-events: none;
+    font-family: Georgia, "Times New Roman", Times, serif;
+    font-size: 15px; letter-spacing: 2px; white-space: nowrap;
+    color: #a89468;
+    background: rgba(10, 8, 5, .55);
+    padding: 2px 12px; border-radius: 999px;
+  }
+
+  /* ---------- Page furniture ---------- */
+  .kicker {
+    text-transform: uppercase; letter-spacing: 3px; font-size: 15px; font-weight: 700;
+    color: #c9a227; margin: 0 0 14px;
+  }
+  h2.title { font-size: 42px; line-height: 1.15; margin: 0 0 20px; color: #f7efdb; }
+  .lede { font-size: 22px; line-height: 1.55; margin: 0 0 22px; }
+  p { margin: 0 0 18px; }
+  .rule { border: 0; border-top: 1px solid rgba(201,162,39,.5); margin: 28px 0; }
+  ul.ticks { list-style: none; margin: 0 0 22px; padding: 0; }
+  ul.ticks li { position: relative; padding: 7px 0 7px 34px; }
+  ul.ticks li:before {
+    content: ""; position: absolute; left: 4px; top: 19px;
+    width: 9px; height: 9px; background: #c9a227; transform: rotate(45deg);
+  }
+  .price-box {
+    border: 1px solid rgba(201,162,39,.65); border-radius: 10px;
+    background: rgba(201,162,39,.07); padding: 24px 26px; margin: 26px 0;
+  }
+  .price-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin: 0 0 10px; }
+  .price-line:last-child { margin-bottom: 0; }
+  .price { font-family: Georgia, "Times New Roman", serif; font-size: 40px; color: #e3c565; white-space: nowrap; }
+  .price-what { font-size: 20px; }
+  .small-note { font-size: 17px; color: #cbbfa3; }
+  .example {
+    border-left: 3px solid #c9a227; padding: 4px 0 4px 22px; margin: 26px 0;
+  }
+  .example h3 { font-size: 26px; margin: 0 0 10px; color: #f7efdb; }
+  .big-figure { font-family: Georgia, "Times New Roman", serif; font-size: 34px; color: #e3c565; }
+  .cols { display: flex; flex-wrap: wrap; gap: 8px 40px; }
+  .cols > div { flex: 1 1 260px; }
+  .cols h3 { font-size: 24px; color: #e3c565; margin: 10px 0 8px; }
+  .folio {
+    margin-top: 34px; padding-top: 16px; border-top: 1px solid rgba(201,162,39,.35);
+    color: #a89468; font-size: 16px; text-transform: uppercase; letter-spacing: 2px;
+    display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+
+  /* ---------- Cover & closing ---------- */
+  .cover .sheet, .closing .sheet {
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    text-align: center; padding-top: 26px; padding-bottom: 26px;
+  }
+  .cover .sheet > :first-child, .closing .sheet > :first-child { margin-top: auto; }
+  .cover .sheet > :last-child, .closing .sheet > :last-child { margin-bottom: auto; }
+  .logo { width: 168px; max-width: 62vw; height: auto; }
+  .cover h1 {
+    font-size: 46px; letter-spacing: 5px; margin: 18px 0 2px; color: #f7efdb; line-height: 1.1;
+  }
+  .strapline {
+    text-transform: uppercase; letter-spacing: 8px; font-size: 20px; font-weight: 700;
+    color: #c9a227; margin: 0 0 20px;
+  }
+  .cover .what { font-size: 24px; margin: 0 0 12px; }
+  .cover .years { font-size: 20px; color: #cbbfa3; margin: 0 0 22px; }
+  .taking {
+    border: 1px solid rgba(201,162,39,.65); border-radius: 999px;
+    padding: 10px 24px; font-size: 19px; margin: 0 0 22px; background: rgba(201,162,39,.07);
+  }
+  .contact { font-size: 21px; margin: 0; line-height: 1.7; }
+  .contact a { text-decoration: none; border-bottom: 1px solid rgba(227,197,101,.5); padding: 4px 0; }
+  .hint { margin: 22px 0 0; color: #a89468; font-size: 17px; font-style: italic; }
+
+  /* ---------- Agreement pages ---------- */
+  .agreement { font-size: 18px; line-height: 1.6; }
+  .agreement h2.title { font-size: 36px; }
+  .agreement h3 {
+    font-size: 21px; color: #e3c565; margin: 26px 0 8px;
+    text-transform: uppercase; letter-spacing: 1.5px;
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-weight: 700;
+  }
+  .parties {
+    border: 1px solid rgba(201,162,39,.5); border-radius: 10px;
+    padding: 18px 22px; margin: 0 0 8px; background: rgba(201,162,39,.05);
+  }
+  .parties p { margin: 0 0 6px; }
+  .parties p:last-child { margin-bottom: 0; }
+
+  .steps { list-style: none; counter-reset: step; margin: 0 0 10px; padding: 0; text-align: left; width: 100%; max-width: 560px; }
+  .steps li { position: relative; padding: 9px 0 9px 64px; font-size: 21px; }
+  .steps li:before {
+    counter-increment: step; content: counter(step);
+    position: absolute; left: 0; top: 8px; width: 44px; height: 44px;
+    border: 1px solid #c9a227; border-radius: 50%; color: #e3c565;
+    font-family: Georgia, "Times New Roman", serif; font-size: 22px;
+    text-align: center; line-height: 44px;
+  }
+
+  @media (max-width: 560px) {
+    body { font-size: 19px; }
+    .sheet { padding: 26px 20px 36px; margin: 9px; }
+    .js-book .sheet { height: calc(100% - 18px); }
+    h2.title { font-size: 34px; }
+    .cover h1 { font-size: 34px; letter-spacing: 3px; }
+    .logo { width: 128px; }
+    .cover .what { font-size: 21px; }
+    .contact { font-size: 19px; }
+    .strapline { letter-spacing: 5px; font-size: 17px; }
+    .price { font-size: 34px; }
+  }
+  @media print {
+    body { background: #fff; }
+    .page-number, .curl-layer, .dog-ear { display: none !important; }
+    .js-book .stage { height: auto; }
+    .js-book .book { overflow: visible; }
+    .js-book .page { position: static; display: block; opacity: 1; visibility: visible; pointer-events: auto; transform: none; page-break-after: always; }
+    .js-book .sheet { height: auto; overflow: visible; }
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <main class="book" id="book" aria-label="No Vacancies catalogue">
+
+    <!-- 1 · Cover -->
+    <section class="page cover">
+      <div class="sheet">
+        <svg class="logo" viewBox="0 0 240 240" role="img" aria-label="No Vacancies logo: a pub and a cottage under one roofline">
+          <circle cx="120" cy="120" r="112" fill="none" stroke="#c9a227" stroke-width="2"/>
+          <g fill="none" stroke="#e3c565" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+            <!-- pub, left -->
+            <path d="M38 118 L84 76 L130 118"/>
+            <path d="M48 108 L48 178 L120 178 L120 108"/>
+            <path d="M74 178 L74 146 L94 146 L94 178"/>
+            <path d="M56 122 L66 122 L66 134 L56 134 Z"/>
+            <path d="M102 122 L112 122 L112 134 L102 134 Z"/>
+            <!-- hanging pub sign -->
+            <path d="M38 118 L38 132"/>
+            <circle cx="38" cy="140" r="7"/>
+            <!-- cottage, right -->
+            <path d="M118 132 L158 100 L198 132"/>
+            <path d="M128 124 L128 178 L188 178 L188 124"/>
+            <path d="M176 112 L176 96 L188 96 L188 120"/>
+            <path d="M150 178 L150 152 L166 152 L166 178"/>
+            <path d="M134 136 L143 136 L143 146 L134 146 Z"/>
+            <path d="M172 136 L181 136 L181 146 L172 146 Z"/>
+            <!-- ground -->
+            <path d="M34 188 L206 188" stroke-width="2.5"/>
+          </g>
+        </svg>
+        <h1>NO VACANCIES</h1>
+        <p class="strapline">We fill rooms</p>
+        <p class="what">Listing management for pubs, inns<br />and holiday cottages</p>
+        <p class="years">30 years in hospitality and marketing</p>
+        <p class="taking">Now taking 3 pubs for January,<br />and cottage owners for the season ahead</p>
+        <p class="contact">
+          <a href="mailto:hello@novacanciesuk.co.uk">hello@novacanciesuk.co.uk</a><br />
+          <a href="https://novacanciesuk.co.uk">novacanciesuk.co.uk</a>
+        </p>
+        <p class="hint">Drag the corner to turn the page.</p>
+      </div>
+    </section>
+
+    <!-- 2 · The problem -->
+    <section class="page">
+      <div class="sheet">
+        <p class="kicker">Why rooms sit empty</p>
+        <h2 class="title">Your pub is not the problem.<br />Your listing might be.</h2>
+        <p class="lede">Guests decide in seconds, on a phone, from your listing. If it lets you down, they book the place down the road — and you never know they looked.</p>
+        <p>What we find, again and again:</p>
+        <ul class="ticks">
+          <li>Wrong details — old opening times, a postcode that sends guests astray, rooms described as they were years ago</li>
+          <li>Photos in the wrong order, so the car park sells the room instead of the room itself</li>
+          <li>Prices set once and never touched — too dear on quiet Tuesdays, too cheap on the Saturday everyone wants</li>
+          <li>Reviews left unanswered, including the unfair ones</li>
+          <li>A score guests filter out before they ever see your name</li>
+        </ul>
+        <hr class="rule" />
+        <p class="lede">We rebuild and manage the listing for you — photos, description, pricing, availability and review replies.</p>
+        <p><strong>You keep the listing, and you keep the money.</strong> Guests still book with you and pay you. We simply run the online shop window, properly, every week.</p>
+        <div class="folio"><span>No Vacancies</span><span>We fill rooms</span></div>
+      </div>
+    </section>
+
+    <!-- 3 · Pubs & Inns offer -->
+    <section class="page">
+      <div class="sheet">
+        <p class="kicker">Pubs &amp; Inns</p>
+        <h2 class="title">The 90-Day Listing Rescue Programme</h2>
+        <p class="lede">Your Booking.com listing rebuilt, then managed week by week for the initial 90 days.</p>
+        <ul class="ticks">
+          <li>Full rebuild: photos reordered, description rewritten, every detail checked</li>
+          <li>Pricing and availability managed, with weekly price checks</li>
+          <li>Reviews answered, politely and promptly</li>
+          <li>A one-page report every month — what changed, what it earned</li>
+          <li>Direct-booking and food-and-drink suggestions, so guests spend in the bar as well as the bedroom</li>
+        </ul>
+        <div class="price-box">
+          <p class="price-line"><span class="price">£500</span><span class="price-what">setup, before work begins</span></p>
+          <p class="price-line"><span class="price">£350<span style="font-size:22px">/month</span></span><span class="price-what">for the initial 90 days</span></p>
+          <p class="price-line"><span class="price">£450<span style="font-size:22px">/month</span></span><span class="price-what">after that — a flat fee, <strong>no percentage, ever</strong></span></p>
+          <p class="small-note" style="margin:14px 0 0">Booking.com's own commission is separate, as it is now. Our fee does not grow with every room you sell.</p>
+        </div>
+        <div class="example">
+          <h3>What it could be worth</h3>
+          <p>A 6-room pub at £110 a night, lifting occupancy from 15% to 25%, sells roughly <span class="big-figure">£24,000</span> a year in extra rooms — before a single extra meal or pint.</p>
+          <p class="small-note">An informed estimate on those assumptions, not a promise. In practice, three or four extra room-nights a month covers our fee; everything after that is yours.</p>
+        </div>
+        <div class="folio"><span>Pubs &amp; Inns</span><span>£500 + £350/month</span></div>
+      </div>
+    </section>
+
+    <!-- 4 · Pub agreement -->
+    <section class="page agreement">
+      <div class="sheet">
+        <p class="kicker">The agreement, in plain English</p>
+        <h2 class="title">Pubs &amp; Inns — terms</h2>
+        <div class="parties">
+          <p><strong>Between:</strong> Mark Heath, trading as No Vacancies</p>
+          <p><strong>And:</strong> the venue named in the signed agreement</p>
+        </div>
+
+        <h3>1 · What No Vacancies does</h3>
+        <p>Rebuilds and manages the venue's online listing: photographs, description and details, pricing, availability, and replies to guest reviews. A one-page report is provided every month.</p>
+
+        <h3>2 · What the venue does</h3>
+        <p>The listing and all guest money stay in the venue's name. The venue gives No Vacancies its own user access to the booking extranet — never its password — and names one contact for closures, functions and room changes. Rooms, guests, safety and licensing remain the venue's responsibility.</p>
+
+        <h3>3 · Fees</h3>
+        <p>£500 setup, payable before work begins; £350 a month for the initial 90 days; then £450 a month. Booking-channel fees and commission are separate and remain the venue's. If payment falls late, work may be paused until the account is brought up to date.</p>
+
+        <h3>4 · Ending the agreement</h3>
+        <p>Either side may end the agreement with 14 days' notice during the initial 90 days, and 30 days' notice after that. Fees already paid are not refundable, except where work has not started.</p>
+
+        <h3>5 · Fair terms</h3>
+        <p>No duplicate listings are created. No Vacancies never handles guest money. No particular volume of bookings is guaranteed. The venue is named in any case study only with its permission, and both sides keep each other's business confidential.</p>
+
+        <h3>6 · Continuing after 90 days</h3>
+        <p>Continuing beyond the initial 90 days is for a minimum term of 6 months at £450 a month. Ending inside that term carries a fee of 50% of the remaining term, other than for material breach. The setup fee is non-refundable once work has started. The venue's listing, reviews and booking history remain the venue's; No Vacancies' reports, pricing documents, templates, systems and know-how remain its intellectual property. On exit, a handover note is provided so the venue can carry on.</p>
+
+        <div class="folio"><span>Plain-English listing management agreement</span></div>
+      </div>
+    </section>
+
+    <!-- 5 · Cottages offer -->
+    <section class="page">
+      <div class="sheet">
+        <p class="kicker">Holiday Cottages</p>
+        <h2 class="title">We handle the lettings.<br />You handle the property.</h2>
+        <p class="lede">Listings, pricing, bookings and guest messages — done for you. Cleaning, maintenance and guests on site stay with you, as they should.</p>
+        <div class="price-box">
+          <p class="price-line"><span class="price">15%</span><span class="price-what">of booking revenue, from the very first booking</span></p>
+          <p class="price-line"><span class="price">£250</span><span class="price-what">setup per property, before work begins</span></p>
+          <p class="small-note" style="margin:14px 0 0">Booking revenue means the nightly rate × nights, before platform and cleaning fees. <strong>No bookings, no fee.</strong> Either side can end with 30 days' notice after the first 90 days. Platform and cleaning fees are separate.</p>
+        </div>
+        <div class="cols">
+          <div>
+            <h3>We do</h3>
+            <ul class="ticks">
+              <li>Listings built and kept sharp</li>
+              <li>Pricing, checked and adjusted</li>
+              <li>Bookings and guest messages</li>
+              <li>Review replies</li>
+            </ul>
+          </div>
+          <div>
+            <h3>You do</h3>
+            <ul class="ticks">
+              <li>Cleaning and changeovers</li>
+              <li>Maintenance and repairs</li>
+              <li>Check-in and guests on site</li>
+              <li>Keep the money — listings and payments stay in your name</li>
+            </ul>
+          </div>
+        </div>
+        <div class="example">
+          <h3>What it could be worth</h3>
+          <p>A 2-bed cottage at £120 a night and 60% occupancy takes <strong>£26,280</strong> in bookings. Our 15% is <strong>£3,942</strong>; you keep <strong>£22,338</strong> before platform and cleaning fees.</p>
+          <p>On a single £120 night: our share is £18. Booking.com takes roughly £18–£22 on top, leaving you about £80–£84 before cleaning. Booked direct, there is no platform cut — you keep £102.</p>
+          <p class="small-note">Informed estimates on those assumptions, not promises.</p>
+        </div>
+        <div class="folio"><span>Holiday Cottages</span><span>15% of bookings</span></div>
+      </div>
+    </section>
+
+    <!-- 6 · Cottage agreement -->
+    <section class="page agreement">
+      <div class="sheet">
+        <p class="kicker">The agreement, in plain English</p>
+        <h2 class="title">Holiday Cottages — terms</h2>
+        <div class="parties">
+          <p><strong>Between:</strong> Mark Heath, trading as No Vacancies</p>
+          <p><strong>And:</strong> the cottage owner named in the signed agreement</p>
+        </div>
+
+        <h3>Listings and money</h3>
+        <p>Listings are held in the owner's name and guests pay the owner. No Vacancies never handles guest payments.</p>
+
+        <h3>Setup</h3>
+        <p>£250 per property, payable before work begins. A portfolio rate for several properties may be agreed in writing. The setup fee is non-refundable once work has started.</p>
+
+        <h3>Our fee</h3>
+        <p>15% of booking revenue — the nightly rate × nights, before platform and cleaning fees — invoiced monthly on completed bookings and payable within 14 days. No bookings, no fee.</p>
+
+        <h3>Ending the agreement</h3>
+        <p>Either side may end the agreement with 30 days' notice after the first 90 days. Bookings already taken are honoured, and the fee still applies to them.</p>
+
+        <h3>What No Vacancies does</h3>
+        <p>Builds and manages the listings, sets and checks pricing, handles bookings and guest messages, and replies to reviews.</p>
+
+        <h3>What the owner does</h3>
+        <p>Cleaning and changeovers, maintenance, check-in, and looking after guests on site. The property, its safety and its insurance remain the owner's responsibility.</p>
+
+        <h3>Fair terms</h3>
+        <p>The owner's listings, reviews and booking history remain the owner's; No Vacancies' reports, pricing documents, templates, systems and know-how remain its intellectual property. No particular level of bookings or income is guaranteed.</p>
+
+        <div class="folio"><span>Plain-English cottage lettings agreement</span></div>
+      </div>
+    </section>
+
+    <!-- 7 · Next steps -->
+    <section class="page closing">
+      <div class="sheet">
+        <svg class="logo" viewBox="0 0 240 240" style="width:118px" role="img" aria-label="No Vacancies logo: a pub and a cottage under one roofline">
+          <circle cx="120" cy="120" r="112" fill="none" stroke="#c9a227" stroke-width="2"/>
+          <g fill="none" stroke="#e3c565" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M38 118 L84 76 L130 118"/>
+            <path d="M48 108 L48 178 L120 178 L120 108"/>
+            <path d="M74 178 L74 146 L94 146 L94 178"/>
+            <path d="M56 122 L66 122 L66 134 L56 134 Z"/>
+            <path d="M102 122 L112 122 L112 134 L102 134 Z"/>
+            <path d="M38 118 L38 132"/>
+            <circle cx="38" cy="140" r="7"/>
+            <path d="M118 132 L158 100 L198 132"/>
+            <path d="M128 124 L128 178 L188 178 L188 124"/>
+            <path d="M176 112 L176 96 L188 96 L188 120"/>
+            <path d="M150 178 L150 152 L166 152 L166 178"/>
+            <path d="M134 136 L143 136 L143 146 L134 146 Z"/>
+            <path d="M172 136 L181 136 L181 146 L172 146 Z"/>
+            <path d="M34 188 L206 188" stroke-width="2.5"/>
+          </g>
+        </svg>
+        <p class="kicker" style="margin-top:30px">Next steps</p>
+        <h2 class="title">Start with a free<br />listing audit</h2>
+        <p class="lede" style="max-width:560px">One page, plain English: what your listing is doing well, what is costing you bookings, and what we would change first. No obligation.</p>
+        <p style="font-size:22px">Email <a href="mailto:hello@novacanciesuk.co.uk?subject=AUDIT">hello@novacanciesuk.co.uk</a><br />with the word <strong>“AUDIT”</strong></p>
+        <hr class="rule" style="width:100%;max-width:560px" />
+        <ol class="steps">
+          <li>A ten-minute chat, face to face</li>
+          <li>The agreement signed on the tablet</li>
+          <li>The setup fee taken by card</li>
+          <li>Your listing rebuilt in week one</li>
+        </ol>
+        <p class="taking" style="margin-top:26px">Now taking 3 pubs for January</p>
+        <p class="contact">
+          <a href="mailto:hello@novacanciesuk.co.uk">hello@novacanciesuk.co.uk</a><br />
+          <a href="https://novacanciesuk.co.uk">novacanciesuk.co.uk</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- Page-curl layers and curled-corner hints (shown by the script) -->
+    <div class="curl-layer" id="turnShadow" aria-hidden="true"></div>
+    <div class="curl-layer" id="turnShade" aria-hidden="true"><div id="shadeStrip"></div></div>
+    <div class="curl-layer" id="turnBack" aria-hidden="true">
+      <div class="back-border"></div>
+      <div class="back-diamond"></div>
+      <div id="backStrip"></div>
+    </div>
+    <div class="dog-ear" id="dogEarPrev" aria-hidden="true"></div>
+    <div class="dog-ear" id="dogEarNext" aria-hidden="true"></div>
+    <div class="page-number" id="pageNumber" aria-live="polite">1 / 7</div>
+
+  </main>
+</div>
+
+<script>
+(function () {
+  var book = document.getElementById('book');
+  var pages = book.getElementsByClassName('page');
+  var pageNumber = document.getElementById('pageNumber');
+  var shadowEl = document.getElementById('turnShadow');
+  var shadeEl = document.getElementById('turnShade');
+  var shadeStrip = document.getElementById('shadeStrip');
+  var backEl = document.getElementById('turnBack');
+  var backStrip = document.getElementById('backStrip');
+  var dogEarNext = document.getElementById('dogEarNext');
+  var dogEarPrev = document.getElementById('dogEarPrev');
+  var total = pages.length;
+  var sheets = [];
+  var current = 0;
+  var busy = false;        /* a turn animation is running */
+  var turn = null;         /* the turn in progress, dragged or animated */
+  var drag = null;         /* finger/mouse tracking before and during a drag */
+  var suppressClickUntil = 0;
+  var i;
+
+  for (i = 0; i < total; i++) {
+    sheets.push(pages[i].getElementsByClassName('sheet')[0]);
+  }
+
+  /* The curl clips the page to the fold line. If clip-path is missing
+     (very old viewer), navigation falls back to the old slide turn. */
+  var supportsClip = false;
+  try {
+    supportsClip = !!(window.CSS && CSS.supports &&
+      (CSS.supports('clip-path', 'polygon(0 0, 10px 0, 10px 10px)') ||
+       CSS.supports('-webkit-clip-path', 'polygon(0 0, 10px 0, 10px 10px)')));
+  } catch (e) { supportsClip = false; }
+  var reducedMotion = !!(window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var raf = window.requestAnimationFrame || null;
+  /* Some tablet preview viewers throttle requestAnimationFrame to a
+     standstill; a timer watchdog keeps the turn moving regardless. */
+  function scheduleFrame(fn) {
+    var done = false;
+    function run() {
+      if (done) { return; }
+      done = true;
+      fn();
+    }
+    setTimeout(run, 50);
+    if (raf) {
+      try { raf.call(window, run); } catch (e) { /* timer above still runs */ }
+    }
+  }
+
+  function hasClass(el, name) {
+    return (' ' + el.className + ' ').indexOf(' ' + name + ' ') > -1;
+  }
+  function addClass(el, name) {
+    if (!hasClass(el, name)) { el.className += ' ' + name; }
+  }
+  function removeClass(el, name) {
+    el.className = (' ' + el.className + ' ').split(' ' + name + ' ').join(' ').replace(/^\s+|\s+$/g, '');
+  }
+  function on(el, type, fn) {
+    if (el.addEventListener) { el.addEventListener(type, fn, false); }
+    else { el['on' + type] = fn; }
+  }
+  function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+  function now() { return (new Date()).getTime(); }
+
+  function updateNav() {
+    pageNumber.innerHTML = (current + 1) + ' / ' + total;
+    dogEarNext.style.display = (!busy && !turn && current < total - 1) ? 'block' : 'none';
+    dogEarPrev.style.display = (!busy && !turn && current > 0) ? 'block' : 'none';
+  }
+
+  function hideOverlays() {
+    shadowEl.style.display = 'none';
+    shadeEl.style.display = 'none';
+    backEl.style.display = 'none';
+  }
+
+  function clearPage(el) {
+    removeClass(el, 'is-current');
+    removeClass(el, 'is-before');
+    removeClass(el, 'is-after');
+    removeClass(el, 'is-under');
+    removeClass(el, 'is-turning');
+    el.style.clipPath = '';
+    el.style.webkitClipPath = '';
+  }
+
+  function show(index, keepScroll) {
+    var j;
+    current = clamp(index, 0, total - 1);
+    for (j = 0; j < total; j++) {
+      clearPage(pages[j]);
+      if (j === current) { addClass(pages[j], 'is-current'); }
+    }
+    hideOverlays();
+    if (!keepScroll && sheets[current]) { sheets[current].scrollTop = 0; }
+    updateNav();
+  }
+
+  /* ---------- Fold geometry ----------
+     G is the grabbed point on the turning page (its right corner or edge),
+     P is where that point has been dragged to. The fold line is the
+     perpendicular bisector of G-P: the front of the page is the part of
+     the page on the far side of the fold, the flap showing the back of
+     the page is the folded-over part reflected across the fold, and the
+     page underneath is revealed where the corner used to be. */
+  function clipHalfPlane(points, mx, my, nx, ny, sign) {
+    var out = [];
+    var k, a, b, va, vb, t;
+    for (k = 0; k < points.length; k++) {
+      a = points[(k + points.length - 1) % points.length];
+      b = points[k];
+      va = ((a.x - mx) * nx + (a.y - my) * ny) * sign;
+      vb = ((b.x - mx) * nx + (b.y - my) * ny) * sign;
+      if (vb >= 0) {
+        if (va < 0) {
+          t = va / (va - vb);
+          out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+        }
+        out.push(b);
+      } else if (va >= 0) {
+        t = va / (va - vb);
+        out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+      }
+    }
+    return out;
+  }
+
+  function reflectPoints(points, mx, my, nx, ny) {
+    var out = [];
+    var k, d;
+    for (k = 0; k < points.length; k++) {
+      d = (points[k].x - mx) * nx + (points[k].y - my) * ny;
+      out.push({ x: points[k].x - 2 * d * nx, y: points[k].y - 2 * d * ny });
+    }
+    return out;
+  }
+
+  function setClip(el, points) {
+    var parts = [];
+    var k, value;
+    if (!points || points.length < 3) {
+      value = 'polygon(0 0, 0 0, 0 0)';
+    } else {
+      for (k = 0; k < points.length; k++) {
+        parts.push(points[k].x.toFixed(1) + 'px ' + points[k].y.toFixed(1) + 'px');
+      }
+      value = 'polygon(' + parts.join(', ') + ')';
+    }
+    el.style.clipPath = value;
+    el.style.webkitClipPath = value;
+  }
+
+  function pageSize() {
+    var rect = book.getBoundingClientRect();
+    return { rect: rect, W: rect.width - 24, H: rect.height - 20 };
+  }
+
+  function updateTurn(P) {
+    var W = turn.W, H = turn.H, G = turn.G;
+    var dx = G.x - P.x, dy = G.y - P.y;
+    var dist = Math.sqrt(dx * dx + dy * dy);
+    var turningPage = pages[turn.turningIndex];
+    turn.P = P;
+    turn.progress = clamp(turn.direction > 0 ? (W - P.x) / (2 * W) : (P.x + W) / (2 * W), 0, 1);
+    if (dist < 2) {
+      turningPage.style.clipPath = '';
+      turningPage.style.webkitClipPath = '';
+      setClip(shadowEl, null);
+      setClip(shadeEl, null);
+      setClip(backEl, null);
+      return;
+    }
+    var nx = dx / dist, ny = dy / dist;
+    var mx = (G.x + P.x) / 2, my = (G.y + P.y) / 2;
+    var rect = [
+      { x: 0, y: 0 }, { x: W, y: 0 }, { x: W, y: H }, { x: 0, y: H }
+    ];
+    var front = clipHalfPlane(rect, mx, my, nx, ny, -1);
+    var removed = clipHalfPlane(rect, mx, my, nx, ny, 1);
+    var back = reflectPoints(removed, mx, my, nx, ny);
+
+    setClip(turningPage, front);
+    setClip(shadeEl, front);
+    setClip(backEl, back);
+    setClip(shadowEl, back);
+    shadowEl.style.transform =
+      'translate(' + (-nx * 9).toFixed(1) + 'px, ' + (-ny * 9 + 7).toFixed(1) + 'px)';
+
+    /* Shading bands that travel with the fold: darkening on the front
+       as it curves away, a sheen on the back of the flap. */
+    var D = Math.sqrt(W * W + H * H) + 80;
+    var angle = Math.atan2(ny, nx) * 180 / Math.PI;
+    shadeStrip.style.height = D + 'px';
+    shadeStrip.style.left = (mx - 120) + 'px';
+    shadeStrip.style.top = (my - D / 2) + 'px';
+    shadeStrip.style.transformOrigin = '120px ' + (D / 2) + 'px';
+    shadeStrip.style.transform = 'rotate(' + angle.toFixed(2) + 'deg)';
+    shadeStrip.style.opacity = (0.35 + 0.65 * Math.min(1, dist / (W * 0.9))).toFixed(2);
+
+    backStrip.style.height = D + 'px';
+    backStrip.style.left = mx + 'px';
+    backStrip.style.top = (my - D / 2) + 'px';
+    backStrip.style.transformOrigin = '0px ' + (D / 2) + 'px';
+    backStrip.style.transform = 'rotate(' + (angle + 180).toFixed(2) + 'deg)';
+
+    var gradAngle = Math.atan2(-nx, ny) * 180 / Math.PI;
+    backEl.style.background =
+      'linear-gradient(' + gradAngle.toFixed(1) + 'deg,' +
+      ' #4a3a18 0%, #2a2110 34%, #171208 72%, #33270f 100%)';
+  }
+
+  function startTurn(direction, grabY) {
+    var target = current + direction;
+    var size, j;
+    if (busy || turn || target < 0 || target > total - 1) { return false; }
+    size = pageSize();
+    if (grabY === null || grabY === undefined) { grabY = size.H; }
+    turn = {
+      direction: direction,
+      target: target,
+      turningIndex: direction > 0 ? current : current - 1,
+      underIndex: direction > 0 ? current + 1 : current,
+      W: size.W,
+      H: size.H,
+      G: { x: size.W, y: grabY },
+      P: null,
+      progress: 0
+    };
+    for (j = 0; j < total; j++) { clearPage(pages[j]); }
+    addClass(pages[turn.underIndex], 'is-under');
+    addClass(pages[turn.turningIndex], 'is-turning');
+    if (direction > 0) {
+      if (sheets[turn.underIndex]) { sheets[turn.underIndex].scrollTop = 0; }
+    } else {
+      if (sheets[turn.turningIndex]) { sheets[turn.turningIndex].scrollTop = 0; }
+    }
+    shadowEl.style.display = 'block';
+    shadeEl.style.display = 'block';
+    backEl.style.display = 'block';
+    updateTurn(direction > 0
+      ? { x: turn.W, y: grabY }
+      : { x: -turn.W, y: grabY });
+    updateNav();
+    return true;
+  }
+
+  function finishTurn(complete) {
+    var target = complete ? turn.target : current;
+    turn = null;
+    busy = false;
+    show(target, true);
+  }
+
+  function animateTurnTo(targetP, complete, duration, arc) {
+    var startP, startTime;
+    if (!turn) { return; }
+    busy = true;
+    updateNav();
+    startP = { x: turn.P.x, y: turn.P.y };
+    startTime = now();
+    function step() {
+      var t, e, x, y;
+      if (!turn) { busy = false; return; }
+      t = clamp((now() - startTime) / duration, 0, 1);
+      e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      x = startP.x + (targetP.x - startP.x) * e;
+      y = startP.y + (targetP.y - startP.y) * e - Math.sin(e * Math.PI) * arc;
+      updateTurn({ x: x, y: y });
+      if (t < 1) {
+        scheduleFrame(step);
+      } else {
+        finishTurn(complete);
+      }
+    }
+    scheduleFrame(step);
+  }
+
+  /* Fallback slide turn (rotateY around the spine) for viewers
+     without clip-path, and for reduced-motion. */
+  function slideTo(target) {
+    var old = current;
+    var direction = target > old ? 1 : -1;
+    var j;
+    if (busy || turn || target === old || target < 0 || target > total - 1) { return; }
+    busy = true;
+    for (j = 0; j < total; j++) { clearPage(pages[j]); }
+    addClass(pages[old], 'is-current');
+    addClass(pages[target], direction > 0 ? 'is-after' : 'is-before');
+    void book.offsetWidth;
+    removeClass(pages[old], 'is-current');
+    addClass(pages[old], direction > 0 ? 'is-before' : 'is-after');
+    removeClass(pages[target], direction > 0 ? 'is-after' : 'is-before');
+    addClass(pages[target], 'is-current');
+    current = target;
+    if (sheets[current]) { sheets[current].scrollTop = 0; }
+    updateNav();
+    setTimeout(function () {
+      busy = false;
+      show(current, true);
+    }, reducedMotion ? 200 : 600);
+  }
+
+  /* Edge taps and keys trigger the same corner curl. */
+  function go(direction) {
+    var target = current + direction;
+    if (busy || turn || target < 0 || target > total - 1) { return; }
+    if (!supportsClip || reducedMotion) { slideTo(target); return; }
+    if (!startTurn(direction, null)) { return; }
+    animateTurnTo(
+      direction > 0 ? { x: -turn.W, y: turn.H } : { x: turn.W, y: turn.H },
+      true, 780, turn.H * 0.16);
+  }
+
+  /* ---------- Dragging the corner ---------- */
+  function isInteractive(target) {
+    while (target && target !== book) {
+      if (target.tagName === 'A' || target.tagName === 'BUTTON') { return true; }
+      target = target.parentNode;
+    }
+    return false;
+  }
+
+  function fingerPoint(clientX, clientY) {
+    var size = pageSize();
+    return {
+      x: clientX - size.rect.left - 12,
+      y: clientY - size.rect.top - 10,
+      W: size.W,
+      H: size.H
+    };
+  }
+
+  function grabYFor(start) {
+    if (start.y > start.H - 150) { return start.H; }   /* bottom corner */
+    if (start.y < 150) { return 0; }                    /* top corner */
+    return clamp(start.y, 40, start.H - 40);            /* edge */
+  }
+
+  function beginPotential(clientX, clientY) {
+    var p, zone = 0;
+    if (busy || turn || drag) { return; }
+    p = fingerPoint(clientX, clientY);
+    if (p.x > p.W - 100 && current < total - 1) { zone = 1; }
+    else if (p.x < 100 && current > 0) { zone = -1; }
+    drag = {
+      startX: clientX, startY: clientY, start: p,
+      zone: zone, direction: 0, active: false, fallback: false,
+      samples: [{ x: clientX, t: now() }]
+    };
+  }
+
+  /* Returns true when the drag owns the gesture (caller preventDefaults,
+     so the page does not scroll while it is being turned). A mostly
+     vertical drag is left alone: that is reading a long page. */
+  function moveDrag(clientX, clientY) {
+    var dx, dy, direction, p, P;
+    if (!drag) { return false; }
+    dx = clientX - drag.startX;
+    dy = clientY - drag.startY;
+    drag.samples.push({ x: clientX, t: now() });
+    while (drag.samples.length > 2 && now() - drag.samples[0].t > 140) {
+      drag.samples.shift();
+    }
+    if (!drag.active) {
+      if (Math.abs(dy) > 30 && Math.abs(dy) > Math.abs(dx) * 1.4) {
+        drag = null;   /* vertical scroll — not a page turn */
+        return false;
+      }
+      if (Math.abs(dx) < 14) { return false; }
+      direction = 0;
+      if (drag.zone === 1 && dx < 0) { direction = 1; }
+      else if (drag.zone === -1 && dx > 0) { direction = -1; }
+      else if (Math.abs(dx) > 32 && Math.abs(dx) > Math.abs(dy) * 1.7) {
+        direction = dx < 0 ? 1 : -1;
+        if (current + direction < 0 || current + direction > total - 1) { direction = 0; }
+      }
+      if (!direction) {
+        if (Math.abs(dx) > 48) { drag = null; }
+        return false;
+      }
+      drag.direction = direction;
+      drag.active = true;
+      if (!supportsClip || reducedMotion) {
+        drag.fallback = true;
+        return true;
+      }
+      if (!startTurn(direction, grabYFor(drag.start))) {
+        drag = null;
+        return false;
+      }
+    }
+    if (drag.fallback) { return true; }
+    if (!turn) { return false; }
+    p = fingerPoint(clientX, clientY);
+    if (turn.direction > 0) {
+      P = { x: clamp(p.x, -turn.W, turn.W), y: clamp(p.y, -turn.H * 0.6, turn.H * 1.6) };
+    } else {
+      P = {
+        x: clamp(2 * p.x - turn.W, -turn.W, turn.W),
+        y: clamp(2 * p.y - turn.G.y, -turn.H * 0.6, turn.H * 1.6)
+      };
+    }
+    updateTurn(P);
+    return true;
+  }
+
+  function endDrag(clientX, clientY, cancelled) {
+    var wasActive, direction, p, vx, sample, complete, targetP, dist, duration;
+    if (!drag) { return; }
+    wasActive = drag.active;
+    direction = drag.direction;
+    if (wasActive || Math.abs(clientX - drag.startX) > 10) {
+      suppressClickUntil = now() + 400;
+    }
+    if (!wasActive) { drag = null; return; }
+    if (drag.fallback) {
+      var dx = clientX - drag.startX;
+      drag = null;
+      if (!cancelled && Math.abs(dx) > 55) { go(direction); }
+      return;
+    }
+    sample = drag.samples[0];
+    vx = (clientX - sample.x) / Math.max(1, now() - sample.t);
+    drag = null;
+    if (!turn) { return; }
+    p = fingerPoint(clientX, clientY);
+    /* Past halfway across the page, or a flick, completes the turn;
+       anything less springs back to where it started. */
+    if (cancelled) {
+      complete = false;
+    } else if (direction > 0) {
+      complete = p.x < turn.W * 0.5 || (vx < -0.45 && p.x < turn.W * 0.82);
+      if (vx > 0.65) { complete = false; }
+    } else {
+      complete = p.x > turn.W * 0.5 || (vx > 0.45 && p.x > turn.W * 0.18);
+      if (vx < -0.65) { complete = false; }
+    }
+    if (complete) {
+      targetP = direction > 0
+        ? { x: -turn.W, y: turn.G.y }
+        : { x: turn.W, y: turn.G.y };
+    } else {
+      targetP = direction > 0
+        ? { x: turn.W, y: turn.G.y }
+        : { x: -turn.W, y: turn.G.y };
+    }
+    dist = Math.abs(targetP.x - turn.P.x);
+    duration = clamp(dist / turn.W * 560, 240, 640);
+    animateTurnTo(targetP, complete, duration, 0);
+  }
+
+  on(book, 'touchstart', function (e) {
+    var t = e.touches && e.touches[0];
+    if (!t || (e.touches && e.touches.length > 1)) { return; }
+    if (isInteractive(e.target)) { return; }
+    beginPotential(t.clientX, t.clientY);
+  });
+  on(book, 'touchmove', function (e) {
+    var t = e.touches && e.touches[0];
+    if (!t) { return; }
+    if (moveDrag(t.clientX, t.clientY) && e.preventDefault) { e.preventDefault(); }
+  });
+  on(book, 'touchend', function (e) {
+    var t = e.changedTouches && e.changedTouches[0];
+    if (t) { endDrag(t.clientX, t.clientY, false); }
+  });
+  on(book, 'touchcancel', function (e) {
+    var t = e.changedTouches && e.changedTouches[0];
+    endDrag(t ? t.clientX : 0, t ? t.clientY : 0, true);
+  });
+
+  on(book, 'mousedown', function (e) {
+    if (e.button !== undefined && e.button !== 0) { return; }
+    if (isInteractive(e.target)) { return; }
+    beginPotential(e.clientX, e.clientY);
+  });
+  on(document, 'mousemove', function (e) {
+    if (drag && moveDrag(e.clientX, e.clientY) && e.preventDefault) {
+      e.preventDefault();
+    }
+  });
+  on(document, 'mouseup', function (e) {
+    if (drag) { endDrag(e.clientX, e.clientY, false); }
+  });
+
+  /* Tap the left or right edge (the curled corner included) to turn.
+     Taps on links and buttons are left alone. */
+  on(book, 'click', function (e) {
+    var p;
+    if (now() < suppressClickUntil || busy || turn) { return; }
+    if (isInteractive(e.target)) { return; }
+    p = fingerPoint(e.clientX, e.clientY);
+    if (p.x > p.W * 0.84) { go(1); }
+    else if (p.x < p.W * 0.16) { go(-1); }
+  });
+
+  on(document, 'keydown', function (e) {
+    var code = e.keyCode || e.which;
+    if (code === 39 || code === 32) {
+      if (e.preventDefault) { e.preventDefault(); }
+      go(1);
+    } else if (code === 37) {
+      go(-1);
+    }
+  });
+
+  on(window, 'resize', function () {
+    if (drag && drag.active && turn && !busy) {
+      drag = null;
+      turn = null;
+      show(current, true);
+    }
+  });
+
+  show(0, false);
+})();
+</script>
+</body>
+</html>
