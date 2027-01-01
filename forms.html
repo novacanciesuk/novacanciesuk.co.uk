@@ -125,6 +125,14 @@
   .sig-cell .who { font-weight: 700; margin: 8px 0 2px; font-size: 18px; }
   .sig-cell .meta { color: #6b5f45; margin: 0; font-size: 17px; }
   .fee-line { margin-top: 22px; background: #faf5e6; border: 1px solid #e0d2a8; border-radius: 12px; padding: 14px 20px; font-size: 19px; font-weight: 600; }
+  .tick-label { margin: 0 0 14px; }
+  .mandate { border: 2px solid #8a6d2f; border-radius: 14px; padding: 6px 20px 18px; margin: 18px 0 6px; background: #fffdf6; }
+  .mandate h3 { text-align: center; }
+  .mrow { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 8px 0; border-bottom: 1px solid #e8dcbc; font-size: 19px; }
+  .mrow .mlabel { flex: 1 1 200px; color: #6b5f45; font-weight: 700; }
+  .mrow .mvalue { flex: 1 1 220px; min-height: 28px; border-bottom: 1px dotted #8a6d2f; word-break: break-word; }
+  .mandate .mnote { font-size: 18px; color: #4a3f28; margin: 14px 0 4px; }
+  .mandate .sig-cell { margin-top: 18px; }
 
   /* saved list */
   .saved-item { background: #14110b; border: 1px solid #3a3018; border-radius: 16px; padding: 20px 22px; margin: 14px 0; }
@@ -293,6 +301,38 @@
         <input type="number" id="pub-monthlyInitial" data-bind="pub.monthlyInitial" inputmode="decimal" min="0"></div>
       <div class="field"><label class="flabel" for="pub-monthlyAfter">Monthly fee — after 90 days (£)</label>
         <input type="number" id="pub-monthlyAfter" data-bind="pub.monthlyAfter" inputmode="decimal" min="0"></div>
+      <div class="field"><label class="flabel" for="pub-firstPaymentDate">First monthly payment date</label>
+        <input type="date" id="pub-firstPaymentDate" data-bind="pub.firstPaymentDate"></div>
+      <div class="field"><label class="flabel" for="pub-paymentDay">Payment date each month (day, 1–31)</label>
+        <input type="number" id="pub-paymentDay" data-bind="pub.paymentDay" inputmode="numeric" min="1" max="31" placeholder="Same day as the start date"></div>
+    </div>
+
+    <div class="no-print">
+      <h2>Standing order instruction</h2>
+      <p class="lead">Fill this in together if the venue is setting the standing order up by mandate. If they set it up in their banking app today instead, tick “Standing order set up today” under Sign here and leave this blank.</p>
+      <div class="fields">
+        <div class="field full"><label class="flabel" for="pubm-payerName">Payer name (venue / account holder)</label>
+          <input type="text" id="pubm-payerName" data-bind="pubMandate.payerName" autocomplete="off"></div>
+        <div class="field"><label class="flabel" for="pubm-bankName">Payer’s bank name</label>
+          <input type="text" id="pubm-bankName" data-bind="pubMandate.bankName" autocomplete="off"></div>
+        <div class="field"><label class="flabel" for="pubm-accountName">Account name</label>
+          <input type="text" id="pubm-accountName" data-bind="pubMandate.accountName" autocomplete="off"></div>
+        <div class="field"><label class="flabel" for="pubm-sortCode">Payer sort code</label>
+          <input type="text" id="pubm-sortCode" data-bind="pubMandate.sortCode" inputmode="numeric" autocomplete="off" placeholder="00-00-00"></div>
+        <div class="field"><label class="flabel" for="pubm-accountNumber">Payer account number</label>
+          <input type="text" id="pubm-accountNumber" data-bind="pubMandate.accountNumber" inputmode="numeric" autocomplete="off"></div>
+        <div class="field"><label class="flabel" for="pubm-payeeSort">No Vacancies sort code (No Vacancies to complete)</label>
+          <input type="text" id="pubm-payeeSort" data-bind="pubMandate.payeeSort" inputmode="numeric" autocomplete="off" placeholder="00-00-00"></div>
+        <div class="field"><label class="flabel" for="pubm-payeeAccount">No Vacancies account number (No Vacancies to complete)</label>
+          <input type="text" id="pubm-payeeAccount" data-bind="pubMandate.payeeAccount" inputmode="numeric" autocomplete="off"></div>
+        <div class="field"><label class="flabel" for="pubm-reference">Payment reference</label>
+          <input type="text" id="pubm-reference" data-bind="pubMandate.reference" autocomplete="off" placeholder="e.g. venue name"></div>
+        <div class="field"><label class="flabel" for="pubm-firstDate">First payment date</label>
+          <input type="date" id="pubm-firstDate" data-bind="pubMandate.firstDate"></div>
+        <div class="field"><label class="flabel" for="pubm-endDate">End date (leave blank = until further notice)</label>
+          <input type="date" id="pubm-endDate" data-bind="pubMandate.endDate"></div>
+      </div>
+      <p class="saved-note">The amounts (£350 a month, then £450) and the date the amount changes are taken from the fees and dates above and shown in the agreement. Bank details entered here save only on this tablet, in the signed copy.</p>
     </div>
 
     <h2 class="no-print">The agreement</h2>
@@ -325,6 +365,19 @@
         </div>
       </div>
 
+      <div class="sig-block">
+        <h3>Standing order mandate signature (venue)</h3>
+        <canvas class="sig" id="sig-pub-mandate" aria-label="Signature pad for the standing order mandate"></canvas>
+        <button class="sig-clear" data-clear="sig-pub-mandate">Clear signature</button>
+        <p class="sig-hint">Only needed if the mandate above has been filled in — not if the standing order was set up in the venue’s banking app.</p>
+        <div class="fields">
+          <div class="field"><label class="flabel" for="pubm-printed">Printed name</label>
+            <input type="text" id="pubm-printed" data-bind="pubMandate.printed"></div>
+          <div class="field"><label class="flabel" for="pubm-date">Date</label>
+            <input type="date" id="pubm-date" data-bind="pubMandate.date"></div>
+        </div>
+      </div>
+
       <label class="tick-label" for="pub-feeTaken">
         <input type="checkbox" id="pub-feeTaken" data-bind-check="pubSig.feeTaken">
         Setup fee taken by card today
@@ -332,6 +385,17 @@
       <div class="fields" id="pub-feeAmountWrap" style="display:none">
         <div class="field"><label class="flabel" for="pub-feeAmount">Amount taken (£)</label>
           <input type="number" id="pub-feeAmount" data-bind="pubSig.feeAmount" inputmode="decimal" min="0"></div>
+      </div>
+
+      <label class="tick-label" for="pub-soSetUp">
+        <input type="checkbox" id="pub-soSetUp" data-bind-check="pubSig.soSetUp">
+        Standing order set up today
+      </label>
+      <div class="fields" id="pub-soWrap" style="display:none">
+        <div class="field"><label class="flabel" for="pub-soAmount">Standing order amount (£ a month)</label>
+          <input type="number" id="pub-soAmount" data-bind="pubSig.soAmount" inputmode="decimal" min="0"></div>
+        <div class="field"><label class="flabel" for="pub-soDate">First payment date</label>
+          <input type="date" id="pub-soDate" data-bind="pubSig.soDate"></div>
       </div>
 
       <div class="error" id="pub-error" role="alert"></div>
@@ -370,6 +434,47 @@
     </div>
     <p class="saved-note no-print">Setup fee works out at £250 per property. Change the total if you’ve agreed a portfolio rate — for example £400 for four cottages.</p>
 
+    <div class="no-print">
+      <h2>How the monthly fee is paid</h2>
+      <p class="lead">Tick how the owner will pay the monthly invoice (15% of completed bookings, invoiced monthly in arrears, payable within 14 days).</p>
+      <label class="tick-label" for="cot-payBankTransfer">
+        <input type="checkbox" id="cot-payBankTransfer" data-bind-check="cottage.payBankTransfer">
+        Bank transfer within 14 days of invoice
+      </label>
+      <label class="tick-label" for="cot-payStandingOrder">
+        <input type="checkbox" id="cot-payStandingOrder" data-bind-check="cottage.payStandingOrder">
+        Standing order for an estimated amount, with a monthly true-up
+      </label>
+
+      <h2>Standing order instruction</h2>
+      <p class="lead">Fill this in together if the owner is setting a standing order up by mandate. If they set it up in their banking app today instead, leave this blank and tick the standing-order box above.</p>
+      <div class="fields">
+        <div class="field full"><label class="flabel" for="cotm-payerName">Payer name (owner / account holder)</label>
+          <input type="text" id="cotm-payerName" data-bind="cottageMandate.payerName" autocomplete="off"></div>
+        <div class="field"><label class="flabel" for="cotm-bankName">Payer’s bank name</label>
+          <input type="text" id="cotm-bankName" data-bind="cottageMandate.bankName" autocomplete="off"></div>
+        <div class="field"><label class="flabel" for="cotm-accountName">Account name</label>
+          <input type="text" id="cotm-accountName" data-bind="cottageMandate.accountName" autocomplete="off"></div>
+        <div class="field"><label class="flabel" for="cotm-sortCode">Payer sort code</label>
+          <input type="text" id="cotm-sortCode" data-bind="cottageMandate.sortCode" inputmode="numeric" autocomplete="off" placeholder="00-00-00"></div>
+        <div class="field"><label class="flabel" for="cotm-accountNumber">Payer account number</label>
+          <input type="text" id="cotm-accountNumber" data-bind="cottageMandate.accountNumber" inputmode="numeric" autocomplete="off"></div>
+        <div class="field"><label class="flabel" for="cotm-amount">Estimated monthly amount (£)</label>
+          <input type="number" id="cotm-amount" data-bind="cottageMandate.amount" inputmode="decimal" min="0"></div>
+        <div class="field"><label class="flabel" for="cotm-firstDate">First payment date</label>
+          <input type="date" id="cotm-firstDate" data-bind="cottageMandate.firstDate"></div>
+        <div class="field"><label class="flabel" for="cotm-payeeSort">No Vacancies sort code (No Vacancies to complete)</label>
+          <input type="text" id="cotm-payeeSort" data-bind="cottageMandate.payeeSort" inputmode="numeric" autocomplete="off" placeholder="00-00-00"></div>
+        <div class="field"><label class="flabel" for="cotm-payeeAccount">No Vacancies account number (No Vacancies to complete)</label>
+          <input type="text" id="cotm-payeeAccount" data-bind="cottageMandate.payeeAccount" inputmode="numeric" autocomplete="off"></div>
+        <div class="field"><label class="flabel" for="cotm-reference">Payment reference</label>
+          <input type="text" id="cotm-reference" data-bind="cottageMandate.reference" autocomplete="off" placeholder="e.g. property name"></div>
+        <div class="field"><label class="flabel" for="cotm-endDate">End date (leave blank = until further notice)</label>
+          <input type="date" id="cotm-endDate" data-bind="cottageMandate.endDate"></div>
+      </div>
+      <p class="saved-note">Bank details entered here save only on this tablet, in the signed copy.</p>
+    </div>
+
     <h2 class="no-print">The agreement</h2>
     <div id="cottage-preview"></div>
 
@@ -397,6 +502,19 @@
             <input type="text" id="cot-printedClient" data-bind="cottageSig.printedClient"></div>
           <div class="field"><label class="flabel" for="cot-dateClient">Date</label>
             <input type="date" id="cot-dateClient" data-bind="cottageSig.dateClient"></div>
+        </div>
+      </div>
+
+      <div class="sig-block">
+        <h3>Standing order mandate signature (owner)</h3>
+        <canvas class="sig" id="sig-cot-mandate" aria-label="Signature pad for the standing order mandate"></canvas>
+        <button class="sig-clear" data-clear="sig-cot-mandate">Clear signature</button>
+        <p class="sig-hint">Only needed if the mandate above has been filled in — not if the standing order was set up in the owner’s banking app.</p>
+        <div class="fields">
+          <div class="field"><label class="flabel" for="cotm-printed">Printed name</label>
+            <input type="text" id="cotm-printed" data-bind="cottageMandate.printed"></div>
+          <div class="field"><label class="flabel" for="cotm-date">Date</label>
+            <input type="date" id="cotm-date" data-bind="cottageMandate.date"></div>
         </div>
       </div>
 
@@ -544,6 +662,31 @@
                   "July", "August", "September", "October", "November", "December"];
     return d.getDate() + " " + months[d.getMonth()] + " " + d.getFullYear();
   }
+  function addMonthsIso(iso, months, dayOverride) {
+    var parts = String(iso || "").split("-");
+    if (parts.length !== 3) return todayIso();
+    var y = Number(parts[0]), mo = Number(parts[1]) - 1 + months;
+    y += Math.floor(mo / 12); mo = ((mo % 12) + 12) % 12;
+    var lastDay = new Date(y, mo + 1, 0).getDate();
+    var day = Math.min(Number(dayOverride) || Number(parts[2]), lastDay);
+    var m = String(mo + 1); if (m.length < 2) m = "0" + m;
+    var d = String(day); if (d.length < 2) d = "0" + d;
+    return y + "-" + m + "-" + d;
+  }
+  function pubMonthDate(f, monthsAfterFirst) {
+    return addMonthsIso(f.firstPaymentDate || f.startDate, monthsAfterFirst, f.paymentDay);
+  }
+  function dayOfMonth(iso) {
+    var parts = String(iso || "").split("-");
+    return parts.length === 3 ? Number(parts[2]) : NaN;
+  }
+  function ordinal(n) {
+    n = Number(n);
+    if (!isFinite(n) || n < 1 || n > 31) return "";
+    var suf = (n % 100 >= 11 && n % 100 <= 13) ? "th"
+      : n % 10 === 1 ? "st" : n % 10 === 2 ? "nd" : n % 10 === 3 ? "rd" : "th";
+    return n + suf;
+  }
   /* Storage with an in-memory fallback. Some tablet file viewers block
      localStorage on file:// pages; that must never break navigation or
      signing — saving then lasts for this session and we say so on screen. */
@@ -595,19 +738,27 @@
     return {
       venueName: "", venueAddress: "", contactName: "", contactEmail: "", contactPhone: "",
       startDate: start, endDate: addDaysIso(start, 90), endTouched: false,
-      setupFee: "500", monthlyInitial: "350", monthlyAfter: "450"
+      setupFee: "500", monthlyInitial: "350", monthlyAfter: "450",
+      firstPaymentDate: start, firstPayTouched: false, paymentDay: ""
     };
   }
   function defaultCottage() {
     return {
       ownerName: "", propertyNames: "", propertyAddress: "", numProperties: "1",
       contactEmail: "", contactPhone: "", startDate: todayIso(),
-      setupFeeTotal: "250", setupTouched: false, percentage: "15"
+      setupFeeTotal: "250", setupTouched: false, percentage: "15",
+      payBankTransfer: false, payStandingOrder: false
     };
   }
   function defaultSig() {
     return { printedNv: "", printedClient: "", dateNv: todayIso(), dateClient: todayIso(),
-             feeTaken: false, feeAmount: "", feeTouched: false, sigNv: null, sigClient: null };
+             feeTaken: false, feeAmount: "", feeTouched: false, sigNv: null, sigClient: null,
+             soSetUp: false, soAmount: "", soDate: "", soTouched: false };
+  }
+  function defaultMandate() {
+    return { payerName: "", bankName: "", accountName: "", sortCode: "", accountNumber: "",
+             payeeSort: "", payeeAccount: "", reference: "", amount: "",
+             firstDate: "", endDate: "", printed: "", date: todayIso(), sig: null };
   }
 
   var pubDraft = storeGet(DRAFT_PUB, null);
@@ -617,12 +768,14 @@
     pub: pubDraft && pubDraft.fields ? merge(defaultPub(), pubDraft.fields) : defaultPub(),
     pubSig: pubDraft && pubDraft.sig ? merge(defaultSig(), pubDraft.sig) : defaultSig(),
     cottage: cottageDraft && cottageDraft.fields ? merge(defaultCottage(), cottageDraft.fields) : defaultCottage(),
-    cottageSig: cottageDraft && cottageDraft.sig ? merge(defaultSig(), cottageDraft.sig) : defaultSig()
+    cottageSig: cottageDraft && cottageDraft.sig ? merge(defaultSig(), cottageDraft.sig) : defaultSig(),
+    pubMandate: pubDraft && pubDraft.mandate ? merge(defaultMandate(), pubDraft.mandate) : defaultMandate(),
+    cottageMandate: cottageDraft && cottageDraft.mandate ? merge(defaultMandate(), cottageDraft.mandate) : defaultMandate()
   };
 
   function saveDraft(type) {
-    if (type === "pub") storeSet(DRAFT_PUB, { fields: state.pub, sig: state.pubSig });
-    else storeSet(DRAFT_COTTAGE, { fields: state.cottage, sig: state.cottageSig });
+    if (type === "pub") storeSet(DRAFT_PUB, { fields: state.pub, sig: state.pubSig, mandate: state.pubMandate });
+    else storeSet(DRAFT_COTTAGE, { fields: state.cottage, sig: state.cottageSig, mandate: state.cottageMandate });
   }
 
   /* ---------- logo (for paper + downloads) ---------- */
@@ -656,11 +809,16 @@
     return "<h3>" + esc(heading) + "</h3><ul>" +
       items.map(function (i) { return "<li>" + esc(i) + "</li>"; }).join("") + "</ul>";
   }
-  function sigBlock(sig, clientLabel) {
+  function sigBlock(sig, clientLabel, extraLines) {
     if (!sig) return "";
     var fee = sig.feeTaken
       ? '<div class="fee-line">Setup fee taken by card today: ' + esc(money(sig.feeAmount)) + "</div>"
       : "";
+    if (extraLines) {
+      for (var i = 0; i < extraLines.length; i++) {
+        if (extraLines[i]) fee += '<div class="fee-line">' + esc(extraLines[i]) + "</div>";
+      }
+    }
     function cell(label, img, printed, date) {
       return '<div class="sig-cell">' +
         (img ? '<img src="' + img + '" alt="Signature">' : '<div style="height:110px;border-bottom:2px solid #8a6d2f"></div>') +
@@ -673,7 +831,57 @@
       "</div>";
   }
 
-  function pubDoc(f, sig) {
+  function mandateBlock(type, f, m) {
+    if (!m) return "";
+    m = merge(defaultMandate(), m);
+    function row(label, value) {
+      return '<div class="mrow"><span class="mlabel">' + esc(label) + '</span>' +
+        '<span class="mvalue">' + esc(value || "") + "</span></div>";
+    }
+    var amountText, firstText;
+    if (type === "pub") {
+      var changeDate = pubMonthDate(f, 3);
+      amountText = money(f.monthlyInitial) + " a month, then " + money(f.monthlyAfter) +
+        " a month from " + longDate(changeDate) + " (after the initial 90 days)";
+      firstText = longDate(m.firstDate || f.firstPaymentDate || f.startDate);
+    } else {
+      amountText = (String(m.amount || "").trim()
+        ? money(m.amount) + " a month (estimated amount)"
+        : "Estimated monthly amount to be agreed") +
+        ", with a monthly true-up against the invoice for " + blank(f.percentage, "15") +
+        "% of completed bookings";
+      firstText = m.firstDate ? longDate(m.firstDate) : "";
+    }
+    var payerLabel = type === "pub" ? "the Venue" : "the Owner";
+    return '<div class="mandate"><h3>Standing order instruction</h3>' +
+      row("Payer name", m.payerName) +
+      row("Payer’s bank", m.bankName) +
+      row("Account name", m.accountName) +
+      row("Sort code", m.sortCode) +
+      row("Account number", m.accountNumber) +
+      row("Pay to", "No Vacancies") +
+      row("No Vacancies sort code", m.payeeSort) +
+      row("No Vacancies account number", m.payeeAccount) +
+      row("Payment reference", m.reference) +
+      row("Amount", amountText) +
+      row("First payment date", firstText) +
+      row("Frequency", "Monthly" + (type === "pub" && ordinal(f.paymentDay || dayOfMonth(f.firstPaymentDate || f.startDate))
+        ? ", on the " + ordinal(f.paymentDay || dayOfMonth(f.firstPaymentDate || f.startDate)) + " of each month (or nearest working day)" : "")) +
+      row("Until", m.endDate ? longDate(m.endDate) : "Further notice") +
+      '<p class="mnote">' + esc("I instruct my bank to pay No Vacancies by standing order as set out above. " +
+        "I agree to set this standing order up at signing (in my banking app or by this mandate) " +
+        "and not to cancel it while fees are due to No Vacancies under this agreement.") + "</p>" +
+      '<p class="mnote">' + esc("A standing order is set up by the payer. If you set it up in your banking app today, " +
+        "tick the box in the agreement instead.") + "</p>" +
+      '<div class="sig-cell">' +
+        (m.sig ? '<img src="' + m.sig + '" alt="Mandate signature">'
+               : '<div style="height:110px;border-bottom:2px solid #8a6d2f"></div>') +
+        '<p class="who">' + esc("Signed by " + payerLabel + " (standing order mandate)") + "</p>" +
+        '<p class="meta">' + esc(blank(m.printed, "[printed name]")) + " · " + esc(longDate(m.date)) + "</p></div>" +
+      "</div>";
+  }
+
+  function pubDoc(f, sig, mandate) {
     var lines = [
       "Between: Mark Heath, trading as No Vacancies (“No Vacancies”)",
       "And: " + blank(f.venueName, "[venue name]") +
@@ -700,12 +908,14 @@
         "Provide one named contact for decisions and tell No Vacancies promptly about closures, functions, maintenance or availability changes.",
         "Remain responsible for the rooms, guests, staffing, safety, licensing and legal compliance."
       ]) +
-      section("3. Fees", [
-        "Setup fee: " + money(f.setupFee) + ", payable before work starts.",
-        "Introductory management fee: " + money(f.monthlyInitial) + " per month, payable monthly in advance, for the initial 90 days.",
-        "After the initial 90 days, if both sides agree to continue: " + money(f.monthlyAfter) + " per month with a 6-month minimum term, then rolling monthly (see section 6).",
+      section("3. Fees and how they are paid", [
+        "Setup fee: " + money(f.setupFee) + ", paid by card on signing, before work starts. The setup fee is non-refundable once listing work has started.",
+        "Management fee: " + money(f.monthlyInitial) + " per month for the initial 90 days, then " + money(f.monthlyAfter) + " per month if both sides agree to continue (see section 6).",
+        "The management fee is payable monthly in advance by standing order (or by Direct Debit if No Vacancies later offers it). The first monthly payment is due on " + longDate(f.firstPaymentDate || f.startDate) + ", then on the " + (ordinal(f.paymentDay || dayOfMonth(f.firstPaymentDate || f.startDate)) || "same date") + " of each month (or the nearest working day).",
+        "Payment schedule for the initial 90 days — Month 1: " + money(f.monthlyInitial) + " on " + longDate(f.firstPaymentDate || f.startDate) + " (start date). Month 2: " + money(f.monthlyInitial) + " on " + longDate(pubMonthDate(f, 1)) + " (about 30 days in). Month 3: " + money(f.monthlyInitial) + " on " + longDate(pubMonthDate(f, 2)) + " (about 60 days in). From month 4, after the initial 90 days, on " + longDate(pubMonthDate(f, 3)) + " and monthly after that: " + money(f.monthlyAfter) + " per month.",
+        "The Venue agrees to set up the standing order at signing — in its banking app or using the standing order instruction below — and not to cancel it while fees are due under this agreement.",
         "Booking.com commission and any other channel fees are separate and remain the Venue’s responsibility.",
-        "Late payment: No Vacancies may pause work until payment is received."
+        "If a payment fails or is late, No Vacancies may pause work until payment is received. Management fees continue to accrue during any pause caused by non-payment."
       ]) +
       section("4. Ending the agreement", [
         "Either side may end the initial 90 days with 14 days’ written notice (email is fine).",
@@ -727,12 +937,22 @@
         "The Venue’s listing, guest reviews and booking history remain the Venue’s. No Vacancies’ reports, pricing strategy documents, templates, systems and know-how remain No Vacancies’ intellectual property and may not be copied or passed to another provider.",
         "On ending, No Vacancies will provide a brief handover note of current settings; ongoing pricing, review management and reporting stop at the end of the notice period."
       ]) +
-      sigBlock(sig, "Signed for the Venue");
+      sigBlock(sig, "Signed for the Venue", sig && sig.soSetUp
+        ? ["Standing order set up today: " + money(sig.soAmount) + " a month, first payment " + longDate(sig.soDate)]
+        : null) +
+      mandateBlock("pub", f, mandate);
     return paperShell("Listing Management Agreement", "Initial 90 days", inner,
       "Plain-English listing management agreement.");
   }
 
-  function cottageDoc(f, sig) {
+  function cottagePayLines(f) {
+    var lines = [];
+    if (f.payBankTransfer) lines.push("Invoice payment method: bank transfer within 14 days of invoice.");
+    if (f.payStandingOrder) lines.push("Invoice payment method: standing order for an estimated amount, with a monthly true-up.");
+    return lines.length ? lines : null;
+  }
+
+  function cottageDoc(f, sig, mandate) {
     var pct = blank(f.percentage, "15");
     var num = Number(f.numProperties);
     var numLabel = isFinite(num) && num > 0 ? String(num) : "1";
@@ -758,11 +978,14 @@
         "Reply to reviews.",
         "Send one short monthly report: bookings, occupancy and revenue."
       ]) +
-      section("2. Fees", [
-        "Setup fee: " + money(f.setupFeeTotal) + " in total, payable before work starts and non-refundable once listing work has started.",
-        "Management fee: " + pct + "% of booking revenue (nightly rate × nights booked, before platform and cleaning fees), invoiced monthly on completed bookings and payable within 14 days.",
+      section("2. Fees and how they are paid", [
+        "Setup fee: " + money(f.setupFeeTotal) + " in total (£250 per property, or a portfolio rate if agreed in writing), paid by card on signing, before work starts, and non-refundable once listing work has started.",
+        "Management fee: " + pct + "% of booking revenue (nightly rate × nights booked, before platform and cleaning fees).",
+        "The management fee is invoiced monthly in arrears on completed bookings and is payable within 14 days of the invoice date, by bank transfer (or by Direct Debit if No Vacancies later offers it). If a standing order for an estimated amount is used instead, any difference is settled by a monthly true-up against the invoice.",
+        "The Owner agrees to pay by bank transfer or standing arrangement as ticked in this agreement, to set up any standing order at signing (in their banking app or using the standing order instruction below), and not to cancel it or withhold fees for bookings already taken while fees are due under this agreement.",
         "No bookings, no management fee.",
-        "Platform fees and cleaning fees are separate and remain the Owner’s responsibility."
+        "Platform fees and cleaning fees are separate and remain the Owner’s responsibility.",
+        "If an invoice is unpaid after 14 days, No Vacancies will send a reminder and may pause lettings work — including closing calendars to new bookings — until payment is received. Fees on bookings already taken remain due."
       ]) +
       section("3. What the Owner will do", [
         "Keep the listings and all guest money in the Owner’s name. No Vacancies never handles guest payments.",
@@ -781,13 +1004,14 @@
         "The Owner’s listings, guest reviews and booking history remain the Owner’s. No Vacancies’ reports, pricing documents, templates, systems and know-how remain No Vacancies’ intellectual property and may not be copied or passed to another provider.",
         "Both sides will keep each other’s non-public business information confidential."
       ]) +
-      sigBlock(sig, "Signed for the Owner");
+      sigBlock(sig, "Signed for the Owner", cottagePayLines(f)) +
+      mandateBlock("cottage", f, mandate);
     return paperShell("Cottage Lettings Agreement", "Listings, pricing, bookings & guest messages", inner,
       "Plain-English cottage lettings agreement.");
   }
 
-  function docFor(type, fields, sig) {
-    return type === "pub" ? pubDoc(fields, sig) : cottageDoc(fields, sig);
+  function docFor(type, fields, sig, mandate) {
+    return type === "pub" ? pubDoc(fields, sig, mandate) : cottageDoc(fields, sig, mandate);
   }
   function titleFor(type, fields) {
     if (type === "pub") return blank(fields.venueName, "Pub agreement");
@@ -814,17 +1038,21 @@
     ".sig-cell .who{font-weight:700;margin:8px 0 2px;font-size:18px}" +
     ".sig-cell .meta{color:#6b5f45;margin:0;font-size:17px}" +
     ".fee-line{margin-top:22px;background:#faf5e6;border:1px solid #e0d2a8;border-radius:12px;padding:14px 20px;font-size:19px;font-weight:600}" +
+    ".mandate{border:2px solid #8a6d2f;border-radius:14px;padding:6px 20px 18px;margin:18px 0 6px;background:#fffdf6}" +
+    ".mandate h3{text-align:center}.mrow{display:flex;flex-wrap:wrap;gap:4px 16px;padding:8px 0;border-bottom:1px solid #e8dcbc;font-size:19px;line-height:1.55}" +
+    ".mrow .mlabel{flex:1 1 200px;color:#6b5f45;font-weight:700}.mrow .mvalue{flex:1 1 220px;min-height:28px;border-bottom:1px dotted #8a6d2f;word-break:break-word}" +
+    ".mandate .mnote{font-size:18px;color:#4a3f28;margin:14px 0 4px;line-height:1.55}.mandate .sig-cell{margin-top:18px}" +
     "@media(max-width:640px){.sig-grid{grid-template-columns:1fr}.paper-body{padding:24px 20px 30px}}" +
     "@media print{body{background:#fff;padding:0}.paper{border-radius:0;max-width:none}" +
     ".paper-head,.parties,.fee-line{-webkit-print-color-adjust:exact;print-color-adjust:exact}}";
 
-  function downloadSigned(type, fields, sig) {
+  function downloadSigned(type, fields, sig, mandate) {
     var name = titleFor(type, fields).replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-") || "agreement";
     var html = "<!doctype html>\n<html lang=\"en-GB\"><head><meta charset=\"utf-8\">" +
       "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">" +
       "<title>No Vacancies — signed agreement — " + esc(titleFor(type, fields)) + "</title>" +
       "<style>" + DOWNLOAD_CSS + "</style></head><body>" +
-      docFor(type, fields, sig) +
+      docFor(type, fields, sig, mandate) +
       "</body></html>";
     var a = document.createElement("a");
     a.download = "no-vacancies-signed-" + name.toLowerCase() + "-" + todayIso() + ".html";
@@ -904,11 +1132,12 @@
     });
     $("pub-feeAmountWrap").style.display = state.pubSig.feeTaken ? "" : "none";
     $("cot-feeAmountWrap").style.display = state.cottageSig.feeTaken ? "" : "none";
+    $("pub-soWrap").style.display = state.pubSig.soSetUp ? "" : "none";
   }
 
   function renderPreview(type) {
-    if (type === "pub") $("pub-preview").innerHTML = pubDoc(state.pub, null);
-    else $("cottage-preview").innerHTML = cottageDoc(state.cottage, null);
+    if (type === "pub") $("pub-preview").innerHTML = pubDoc(state.pub, null, state.pubMandate);
+    else $("cottage-preview").innerHTML = cottageDoc(state.cottage, null, state.cottageMandate);
   }
 
   each(document.querySelectorAll("[data-bind]"), function (input) {
@@ -920,6 +1149,11 @@
       if (path === "pub.startDate" && !state.pub.endTouched) {
         state.pub.endDate = addDaysIso(state.pub.startDate, 90);
       }
+      if (path === "pub.startDate" && !state.pub.firstPayTouched) {
+        state.pub.firstPaymentDate = state.pub.startDate;
+      }
+      if (path === "pub.firstPaymentDate") state.pub.firstPayTouched = true;
+      if (path === "pubSig.soAmount" || path === "pubSig.soDate") state.pubSig.soTouched = true;
       if (path === "pub.endDate") state.pub.endTouched = true;
       if (path === "cottage.numProperties" && !state.cottage.setupTouched) {
         var n = Number(state.cottage.numProperties);
@@ -940,20 +1174,26 @@
       setPath(path, input.checked);
       var type = typeOfPath(path);
       var sig = type === "pub" ? state.pubSig : state.cottageSig;
-      if (input.checked && !sig.feeTouched) {
+      if (input.checked && path.slice(-8) === "feeTaken" && !sig.feeTouched) {
         sig.feeAmount = type === "pub" ? state.pub.setupFee : state.cottage.setupFeeTotal;
+      }
+      if (input.checked && path === "pubSig.soSetUp" && !sig.soTouched) {
+        sig.soAmount = state.pub.monthlyInitial;
+        sig.soDate = state.pub.firstPaymentDate || state.pub.startDate;
       }
       saveDraft(type);
       syncInputs();
+      renderPreview(type);
     });
   });
 
   /* ---------- signature pads ---------- */
   var pads = {}; // id -> {canvas, ctx, drawing, last, type, key}
-  function registerPad(id, type, key) {
+  function registerPad(id, type, key, store) {
     var canvas = $(id);
     if (!canvas) return;
-    pads[id] = { canvas: canvas, ctx: null, drawing: false, last: null, type: type, key: key, sized: false };
+    pads[id] = { canvas: canvas, ctx: null, drawing: false, last: null, type: type, key: key,
+                 store: store || (type === "pub" ? "pubSig" : "cottageSig"), sized: false };
     function start(e) {
       if (e && e.preventDefault) e.preventDefault();
       initPads(); /* size the pad first if navigation never initialised it */
@@ -979,9 +1219,9 @@
       if (!p.drawing) return;
       if (e && e.preventDefault) e.preventDefault();
       p.drawing = false;
-      var sig = p.type === "pub" ? state.pubSig : state.cottageSig;
-      try { sig[p.key] = p.canvas.toDataURL("image/png"); } catch (err) {}
+      try { state[p.store][p.key] = p.canvas.toDataURL("image/png"); } catch (err) {}
       saveDraft(p.type);
+      if (p.store === "pubMandate" || p.store === "cottageMandate") renderPreview(p.type);
     }
     if (window.PointerEvent) {
       canvas.addEventListener("pointerdown", function (e) {
@@ -1024,8 +1264,7 @@
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
       var targetW = Math.round(rect.width * dpr);
       if (p.sized && p.canvas.width === targetW) return;
-      var sig = p.type === "pub" ? state.pubSig : state.cottageSig;
-      var existing = sig[p.key];
+      var existing = state[p.store][p.key];
       p.canvas.width = targetW;
       p.canvas.height = Math.round(190 * dpr);
       try { p.ctx = p.canvas.getContext("2d"); } catch (e) { p.ctx = null; }
@@ -1051,6 +1290,8 @@
   registerPad("sig-pub-client", "pub", "sigClient");
   registerPad("sig-cot-nv", "cottage", "sigNv");
   registerPad("sig-cot-client", "cottage", "sigClient");
+  registerPad("sig-pub-mandate", "pub", "sig", "pubMandate");
+  registerPad("sig-cot-mandate", "cottage", "sig", "cottageMandate");
 
   each(document.querySelectorAll("[data-clear]"), function (btn) {
     btn.addEventListener("click", function () {
@@ -1059,8 +1300,7 @@
       if (!p || !p.ctx) return;
       var rect = p.canvas.getBoundingClientRect();
       p.ctx.clearRect(0, 0, rect.width, 190);
-      var sig = p.type === "pub" ? state.pubSig : state.cottageSig;
-      sig[p.key] = null;
+      state[p.store][p.key] = null;
       saveDraft(p.type);
     });
   });
@@ -1088,6 +1328,13 @@
     if (!sig.sigClient)
       problems.push(type === "pub" ? "the venue’s signature" : "the owner’s signature");
     if (sig.feeTaken && !(Number(sig.feeAmount) > 0)) problems.push("the amount taken by card");
+    if (type === "pub" && sig.soSetUp && !(Number(sig.soAmount) > 0)) problems.push("the standing order amount");
+    if (type === "pub" && sig.soSetUp && !String(sig.soDate || "").trim()) problems.push("the standing order first payment date");
+    var m = type === "pub" ? state.pubMandate : state.cottageMandate;
+    var mandateFilled = [m.payerName, m.bankName, m.accountName, m.sortCode, m.accountNumber]
+      .some(function (v) { return String(v || "").trim(); });
+    if (mandateFilled && !m.sig) problems.push("the standing order mandate signature");
+    if (mandateFilled && !String(m.printed).trim()) problems.push("the mandate printed name");
     return problems;
   }
   function showError(type, msg) {
@@ -1122,6 +1369,7 @@
       title: titleFor(type, fields),
       fields: JSON.parse(JSON.stringify(fields)),
       sig: JSON.parse(JSON.stringify(sig)),
+      mandate: JSON.parse(JSON.stringify(type === "pub" ? state.pubMandate : state.cottageMandate)),
       savedAt: new Date().toISOString()
     };
     var list = loadSaved();
@@ -1131,8 +1379,8 @@
       return;
     }
     // clear the draft so the next client starts fresh
-    if (type === "pub") { state.pub = defaultPub(); state.pubSig = defaultSig(); storeRemove(DRAFT_PUB); }
-    else { state.cottage = defaultCottage(); state.cottageSig = defaultSig(); storeRemove(DRAFT_COTTAGE); }
+    if (type === "pub") { state.pub = defaultPub(); state.pubSig = defaultSig(); state.pubMandate = defaultMandate(); storeRemove(DRAFT_PUB); }
+    else { state.cottage = defaultCottage(); state.cottageSig = defaultSig(); state.cottageMandate = defaultMandate(); storeRemove(DRAFT_COTTAGE); }
     resetPads(type);
     syncInputs();
     renderPreview(type);
@@ -1153,10 +1401,10 @@
   $("pub-save").addEventListener("click", function () { saveAgreement("pub"); });
   $("cottage-save").addEventListener("click", function () { saveAgreement("cottage"); });
   $("pub-download").addEventListener("click", function () {
-    if (checked("pub")) downloadSigned("pub", state.pub, state.pubSig);
+    if (checked("pub")) downloadSigned("pub", state.pub, state.pubSig, state.pubMandate);
   });
   $("cottage-download").addEventListener("click", function () {
-    if (checked("cottage")) downloadSigned("cottage", state.cottage, state.cottageSig);
+    if (checked("cottage")) downloadSigned("cottage", state.cottage, state.cottageSig, state.cottageMandate);
   });
 
   /* clear-form two-step */
@@ -1173,8 +1421,8 @@
       clearTimeout(timer);
       armed = false;
       btn.textContent = label;
-      if (type === "pub") { state.pub = defaultPub(); state.pubSig = defaultSig(); storeRemove(DRAFT_PUB); }
-      else { state.cottage = defaultCottage(); state.cottageSig = defaultSig(); storeRemove(DRAFT_COTTAGE); }
+      if (type === "pub") { state.pub = defaultPub(); state.pubSig = defaultSig(); state.pubMandate = defaultMandate(); storeRemove(DRAFT_PUB); }
+      else { state.cottage = defaultCottage(); state.cottageSig = defaultSig(); state.cottageMandate = defaultMandate(); storeRemove(DRAFT_COTTAGE); }
       resetPads(type);
       syncInputs();
       renderPreview(type);
@@ -1217,7 +1465,7 @@
     for (var i = 0; i < list.length; i++) if (list[i].id === id) record = list[i];
     if (!record) { showView("saved"); return; }
     openId = id;
-    $("saved-detail-doc").innerHTML = docFor(record.type, record.fields, record.sig);
+    $("saved-detail-doc").innerHTML = docFor(record.type, record.fields, record.sig, record.mandate);
     var banner = $("detail-banner");
     if (bannerText) { banner.textContent = bannerText; banner.style.display = ""; }
     else banner.style.display = "none";
@@ -1230,7 +1478,7 @@
   $("detail-download").addEventListener("click", function () {
     var list = loadSaved();
     for (var i = 0; i < list.length; i++) {
-      if (list[i].id === openId) { downloadSigned(list[i].type, list[i].fields, list[i].sig); return; }
+      if (list[i].id === openId) { downloadSigned(list[i].type, list[i].fields, list[i].sig, list[i].mandate); return; }
     }
   });
 
